@@ -1,0 +1,95 @@
+{
+  "description": "Zeroin이 혼자 그린 그림과 영상입니다.",
+  "paper": "white",
+  "slug": "sketchbook",
+  "title": "낙서장",
+  "sections": [
+    {
+      "id": "a010",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 96,
+        "pb": 160
+      },
+      "m": {
+        "pt": 58,
+        "pb": 115
+      },
+      "children": [
+        {
+          "id": "a00w",
+          "type": "blot",
+          "kind": "wash",
+          "seed": 61,
+          "rough": 45,
+          "drops": 6,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": 58,
+            "y": -1.5,
+            "w": 170
+          },
+          "s": {
+            "free": true,
+            "x": 74,
+            "y": -6,
+            "w": 340,
+            "z": -1
+          }
+        },
+        {
+          "id": "a00x",
+          "type": "blot",
+          "kind": "ring",
+          "seed": 33,
+          "rough": 12,
+          "drops": 2,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": -16,
+            "y": 40,
+            "w": 140
+          },
+          "s": {
+            "free": true,
+            "x": 46,
+            "y": 41,
+            "w": 240,
+            "z": -1
+          }
+        },
+        {
+          "id": "a00y",
+          "type": "text",
+          "tag": "h1",
+          "html": "낙서장",
+          "s": {
+            "size": 76,
+            "span": 16
+          },
+          "m": {
+            "size": 42
+          }
+        },
+        {
+          "id": "a00z",
+          "type": "list",
+          "collection": "sketchbook",
+          "layout": "scatter",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 44
+          }
+        }
+      ]
+    }
+  ]
+}

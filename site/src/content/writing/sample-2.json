@@ -1,0 +1,71 @@
+{
+  "title": "얼룩은 지우지 않기로 했다",
+  "date": "2026-12-14",
+  "summary": "잉크를 쏟은 책상에 대해",
+  "role": "",
+  "cover": "",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a05k",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a05g",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a05h",
+          "type": "meta",
+          "reader": true,
+          "s": {
+            "mt": 12,
+            "col": 7,
+            "span": 12
+          }
+        },
+        {
+          "id": "a05i",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>책상에 잉크를 쏟았다. 닦을수록 번져서 그냥 두었다. 며칠 지나니 섬처럼 보였다.</p><p>이 글은 예시입니다.</p>",
+          "s": {
+            "mt": 48,
+            "col": 7,
+            "span": 12
+          }
+        },
+        {
+          "id": "a05j",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

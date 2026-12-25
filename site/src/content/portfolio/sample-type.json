@@ -1,0 +1,117 @@
+{
+  "title": "글자 세 개",
+  "date": "2026-07-18",
+  "summary": "한 글자만 크게 쓴 연작입니다.",
+  "role": "글자",
+  "cover": "sample-type-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a03k",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a03c",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a03d",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a03e",
+          "type": "image",
+          "src": "sample-type-1.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 14
+          }
+        },
+        {
+          "id": "a03f",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>한 글자만 크게 쓴 연작입니다.</p><p>예시 작업입니다. 관리 프로그램에서 지우고 실제 작업을 올려 주세요.</p>",
+          "s": {
+            "mt": 56,
+            "col": 16,
+            "span": 9
+          },
+          "m": {
+            "mt": 28
+          }
+        },
+        {
+          "id": "a03g",
+          "type": "image",
+          "src": "sample-type-2.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 1
+          }
+        },
+        {
+          "id": "a03h",
+          "type": "image",
+          "src": "sample-type-3.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 13
+          }
+        },
+        {
+          "id": "a03i",
+          "type": "button",
+          "label": "메일로 작업 문의하기",
+          "to": "mail",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
+        },
+        {
+          "id": "a03j",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

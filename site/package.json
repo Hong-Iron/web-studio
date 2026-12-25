@@ -1,0 +1,28 @@
+{
+  "name": "zeroin-site",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build",
+    "preview": "astro preview --port 4321"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/dokdo": "^5.3.1",
+    "@fontsource/east-sea-dokdo": "^5.3.1",
+    "@fontsource/gaegu": "^5.3.1",
+    "@fontsource/gamja-flower": "^5.3.1",
+    "@fontsource/gothic-a1": "^5.3.1",
+    "@fontsource/hi-melody": "^5.3.1",
+    "@fontsource/ibm-plex-sans-kr": "^5.3.1",
+    "@fontsource/nanum-pen-script": "^5.3.1",
+    "@fontsource/orbit": "^5.3.1",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6"
+  }
+}

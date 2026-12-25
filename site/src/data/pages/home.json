@@ -1,0 +1,318 @@
+{
+  "description": "",
+  "paper": "white",
+  "slug": "",
+  "title": "",
+  "sections": [
+    {
+      "id": "a00o",
+      "type": "section",
+      "paper": "white",
+      "s": {
+        "pt": 72,
+        "pb": 160
+      },
+      "m": {
+        "pt": 43,
+        "pb": 115
+      },
+      "children": [
+        {
+          "id": "a008",
+          "type": "blot",
+          "kind": "wash",
+          "seed": 5,
+          "rough": 45,
+          "drops": 8,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": 50,
+            "y": -3,
+            "w": 170
+          },
+          "s": {
+            "free": true,
+            "x": 20,
+            "y": -13,
+            "w": 300,
+            "z": -1
+          }
+        },
+        {
+          "id": "a009",
+          "type": "blot",
+          "kind": "ink",
+          "seed": 9,
+          "rough": 38,
+          "drops": 3,
+          "move": 30,
+          "react": "push",
+          "vary": true,
+          "eyes": true,
+          "s": {
+            "free": true,
+            "x": 90,
+            "y": 15,
+            "w": 124,
+            "z": -1,
+            "color": "var(--ink)"
+          },
+          "m": {
+            "free": true,
+            "x": 74,
+            "y": 0,
+            "w": 78
+          }
+        },
+        {
+          "id": "a00a",
+          "type": "blot",
+          "kind": "wash",
+          "seed": 42,
+          "rough": 55,
+          "drops": 9,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": -14,
+            "y": 36,
+            "w": 190
+          },
+          "s": {
+            "free": true,
+            "x": 56,
+            "y": 38,
+            "w": 360,
+            "z": -1
+          }
+        },
+        {
+          "id": "a00b",
+          "type": "blot",
+          "kind": "ring",
+          "seed": 12,
+          "rough": 12,
+          "drops": 2,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": 62,
+            "y": 66,
+            "w": 130
+          },
+          "s": {
+            "free": true,
+            "x": 2,
+            "y": 63,
+            "w": 230,
+            "z": -1
+          }
+        },
+        {
+          "id": "a00c",
+          "type": "blot",
+          "kind": "spray",
+          "seed": 27,
+          "rough": 45,
+          "drops": 4,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": 8,
+            "y": 86,
+            "w": 200
+          },
+          "s": {
+            "free": true,
+            "x": 66,
+            "y": 86,
+            "w": 330,
+            "z": -1
+          }
+        },
+        {
+          "id": "a00d",
+          "type": "image",
+          "src": "sample-hills.webp",
+          "alt": "겹겹이 선 산과 붉은 해",
+          "to": "sketchbook/sample-hills/",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "col": 1,
+            "span": 10,
+            "row": 1,
+            "rows": 2
+          },
+          "m": {
+            "order": 2,
+            "mt": 56
+          }
+        },
+        {
+          "id": "a00g",
+          "type": "group",
+          "s": {
+            "col": 12,
+            "span": 12,
+            "row": 1,
+            "mt": 4
+          },
+          "m": {
+            "order": 1,
+            "mt": 72
+          },
+          "children": [
+            {
+              "id": "a00e",
+              "type": "text",
+              "tag": "h1",
+              "html": "Zeroin은 그림을 그리고<br>만화를 만들고<br>생각을 글로 적습니다",
+              "s": {
+                "size": 60
+              },
+              "m": {
+                "size": 35
+              }
+            },
+            {
+              "id": "a00f",
+              "type": "button",
+              "label": "의뢰받은 작업 보기",
+              "to": "portfolio/",
+              "plain": true,
+              "s": {
+                "mt": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "a00h",
+          "type": "image",
+          "src": "sample-pot.webp",
+          "alt": "붉은 화분의 검은 식물",
+          "to": "sketchbook/sample-pot/",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800,
+            "delay": 120
+          },
+          "s": {
+            "col": 19,
+            "span": 6,
+            "row": 2,
+            "rows": 2,
+            "mt": 80
+          },
+          "m": {
+            "order": 5,
+            "mt": 64
+          }
+        },
+        {
+          "id": "a00k",
+          "type": "group",
+          "s": {
+            "col": 4,
+            "span": 7,
+            "row": 3,
+            "mt": 120
+          },
+          "m": {
+            "order": 4,
+            "mt": 64
+          },
+          "children": [
+            {
+              "id": "a00i",
+              "type": "text",
+              "tag": "h2",
+              "html": "글",
+              "to": "writing/"
+            },
+            {
+              "id": "a00j",
+              "type": "list",
+              "collection": "writing",
+              "layout": "lines",
+              "count": 4,
+              "s": {
+                "mt": 12
+              }
+            }
+          ]
+        },
+        {
+          "id": "a00n",
+          "type": "group",
+          "s": {
+            "col": 12,
+            "span": 6,
+            "row": 3,
+            "mt": 88
+          },
+          "m": {
+            "order": 3,
+            "mt": 64
+          },
+          "children": [
+            {
+              "id": "a00l",
+              "type": "list",
+              "collection": "comics",
+              "layout": "cover",
+              "count": 1,
+              "to": "index"
+            },
+            {
+              "id": "a00m",
+              "type": "text",
+              "tag": "h2",
+              "html": "만화",
+              "to": "comics/",
+              "s": {
+                "mt": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a00q",
+      "type": "section",
+      "paper": "black",
+      "s": {
+        "pt": 0,
+        "pb": 0
+      },
+      "m": {
+        "pt": 0,
+        "pb": 0
+      },
+      "children": [
+        {
+          "id": "a00p",
+          "type": "list",
+          "collection": "portfolio",
+          "layout": "ring",
+          "title": "포트폴리오",
+          "cards": 40,
+          "tilt": 62,
+          "speed": 30
+        }
+      ],
+      "wide": true
+    }
+  ]
+}

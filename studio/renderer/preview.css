@@ -1,0 +1,18 @@
+.editing a, .editing button { cursor: default; }
+.editing [data-anim]:not(.go) { opacity: var(--op, 1) !important; }
+.editing:has(.orbit.is-on:not(.is-ring)) .top { position: absolute; }
+.placing, .placing * { cursor: crosshair !important; }
+.editing canvas.paper { pointer-events: none; }
+.editing .b-group:empty, .editing .grid:empty { min-height: 90px; outline: 2px dashed #8a8a8a; outline-offset: -6px; }
+.editing .b-group:empty::after, .editing .grid:empty::after { content: '비어 있음. 왼쪽 블록 목록에서 넣어 주세요'; display: grid; place-items: center; min-height: 90px; font: 14px/1.4 system-ui; color: #777; grid-column: 1 / -1; }
+.editing .b.off { opacity: 0.25 !important; }
+.editing .sec.off { opacity: 0.35; }
+[contenteditable='true'] { outline: none; cursor: text !important; min-width: 1ch; display: inline-block; }
+.rt[contenteditable='true'] { display: block; }
+#hover-box, #pick-box { position: absolute; z-index: 9998; pointer-events: none; border: calc(1.5px / var(--zoom, 1)) solid #1769ff; }
+#hover-box { opacity: 0.45; }
+#pick-box { border-width: calc(2px / var(--zoom, 1)); }
+#pick-box b { position: absolute; left: calc(-2px / var(--zoom, 1)); bottom: 100%; padding: calc(2px / var(--zoom, 1)) calc(8px / var(--zoom, 1)); background: #1769ff; color: #fff; font: 600 calc(12px / var(--zoom, 1)) / 1.5 system-ui; white-space: nowrap; }
+#pick-box i { position: absolute; right: calc(-7px / var(--zoom, 1)); top: 50%; width: calc(12px / var(--zoom, 1)); height: calc(28px / var(--zoom, 1)); margin-top: calc(-14px / var(--zoom, 1)); background: #fff; border: calc(2px / var(--zoom, 1)) solid #1769ff; border-radius: calc(6px / var(--zoom, 1)); pointer-events: auto; cursor: ew-resize; }
+#drop-line { position: absolute; z-index: 9999; background: #1769ff; pointer-events: none; }
+.editing.dragging, .editing.dragging * { cursor: grabbing !important; user-select: none; }

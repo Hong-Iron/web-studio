@@ -1,0 +1,106 @@
+{
+  "title": "여름 포장지",
+  "date": "2026-09-15",
+  "summary": "가위로 오린 모양을 이어 붙인 포장지입니다.",
+  "role": "무늬",
+  "cover": "sample-wrap-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a032",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a02v",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a02w",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a02x",
+          "type": "image",
+          "src": "sample-wrap-1.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 14
+          }
+        },
+        {
+          "id": "a02y",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>가위로 오린 모양을 이어 붙인 포장지입니다.</p><p>예시 작업입니다. 관리 프로그램에서 지우고 실제 작업을 올려 주세요.</p>",
+          "s": {
+            "mt": 56,
+            "col": 16,
+            "span": 9
+          },
+          "m": {
+            "mt": 28
+          }
+        },
+        {
+          "id": "a02z",
+          "type": "image",
+          "src": "sample-wrap-2.webp",
+          "s": {
+            "mt": 28,
+            "span": 24
+          }
+        },
+        {
+          "id": "a030",
+          "type": "button",
+          "label": "메일로 작업 문의하기",
+          "to": "mail",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
+        },
+        {
+          "id": "a031",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

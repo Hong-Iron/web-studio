@@ -1,0 +1,5 @@
+---
+import Page from '../layouts/Page.astro';
+import { pages } from '../lib/site';
+---
+<Page page={pages.find((p) => p.slug === '404')} />

@@ -1,0 +1,60 @@
+# 태그(v1.0.1)를 올리면 시험하고 설치 파일을 만들어 Releases에 올립니다. 손으로 돌리면 설치 파일만 만듭니다.
+name: 설치 파일 만들기
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: win }
+          - { os: macos-latest, name: mac }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - name: 태그와 프로그램 버전이 같은지 보기
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./studio/package.json').version")"
+      - run: npm ci --prefix site
+      - run: npm ci --prefix studio
+      - run: npm test --prefix studio
+      - run: npm run ${{ matrix.name }} --prefix studio
+      - name: 윈도우에 설치하고 켜 보기
+        if: matrix.name == 'win'
+        run: node studio/test/installed.mjs studio/dist/web-studio-win-x64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            studio/dist/web-studio-*
+            studio/dist/latest*.yml
+          compression-level: 0
+          if-no-files-found: error
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          path: files
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Web Studio ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

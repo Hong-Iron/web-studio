@@ -1,0 +1,80 @@
+{
+  "title": "먼 산",
+  "date": "2026-12-22",
+  "summary": "해가 지는 쪽만 색을 썼다.",
+  "role": "",
+  "cover": "sample-hills.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a03q",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a03l",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a03m",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a03n",
+          "type": "image",
+          "src": "sample-hills.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 24
+          }
+        },
+        {
+          "id": "a03o",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>해가 지는 쪽만 색을 썼다.</p>",
+          "s": {
+            "mt": 32,
+            "span": 14
+          }
+        },
+        {
+          "id": "a03p",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

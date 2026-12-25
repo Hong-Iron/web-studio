@@ -1,0 +1,7 @@
+---
+import Page from '../layouts/Page.astro';
+import { pages } from '../lib/site';
+export const getStaticPaths = () =>
+  pages.filter((p) => p.slug !== '404' && !p.draft).map((page) => ({ params: { slug: page.slug || undefined }, props: { page } }));
+---
+<Page page={Astro.props.page} />

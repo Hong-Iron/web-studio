@@ -1,0 +1,165 @@
+{
+  "name": "Zeroin",
+  "description": "그림과 디자인, 만화, 글을 모아 두는 Zeroin의 사이트입니다.",
+  "email": "suzhak23479@gmail.com",
+  "lang": "ko",
+  "theme": {
+    "size": 17,
+    "max": 1560,
+    "fonts": {
+      "loud": "IBM Plex Sans KR",
+      "hand": "IBM Plex Sans KR"
+    },
+    "customFonts": [],
+    "spill": {
+      "on": true,
+      "colors": [
+        "#141414",
+        "#dcdcdc",
+        "#d8331f"
+      ]
+    },
+    "crayons": {
+      "red": "#d8331f",
+      "blue": "#2447d8",
+      "green": "#1f7a4d",
+      "yellow": "#f0b400"
+    },
+    "white": {
+      "paper": "#ffffff",
+      "ink": "#141414",
+      "soft": "#646464",
+      "ghost": "#dcdcdc"
+    },
+    "black": {
+      "paper": "#0c0c0c",
+      "ink": "#ffffff",
+      "soft": "#a6a6a6",
+      "ghost": "#333333"
+    }
+  },
+  "header": [
+    {
+      "id": "a004",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 24,
+        "pb": 0
+      },
+      "m": {
+        "pt": 14,
+        "pb": 0
+      },
+      "children": [
+        {
+          "id": "a001",
+          "type": "logo",
+          "s": {
+            "col": 1,
+            "span": 4,
+            "valign": "center"
+          },
+          "m": {
+            "col": 1,
+            "span": 5
+          }
+        },
+        {
+          "id": "a002",
+          "type": "menu",
+          "items": [
+            {
+              "label": "포트폴리오",
+              "to": "portfolio/"
+            },
+            {
+              "label": "낙서장",
+              "to": "sketchbook/"
+            },
+            {
+              "label": "만화",
+              "to": "comics/"
+            },
+            {
+              "label": "글",
+              "to": "writing/"
+            }
+          ],
+          "s": {
+            "col": 7,
+            "span": 18,
+            "valign": "center",
+            "align": "right"
+          },
+          "m": {
+            "col": 6,
+            "span": 19
+          }
+        },
+        {
+          "id": "a003",
+          "type": "line",
+          "line": {
+            "type": "plain",
+            "width": 1
+          },
+          "s": {
+            "col": 1,
+            "span": 24,
+            "mt": 20
+          }
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "id": "a007",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 0,
+        "pb": 36
+      },
+      "m": {
+        "pt": 0,
+        "pb": 28
+      },
+      "children": [
+        {
+          "id": "a005",
+          "type": "line",
+          "line": {
+            "type": "plain",
+            "width": 1
+          },
+          "s": {
+            "col": 1,
+            "span": 24
+          }
+        },
+        {
+          "id": "a006",
+          "type": "menu",
+          "under": true,
+          "items": [
+            {
+              "label": "소개",
+              "to": "about/"
+            },
+            {
+              "label": "suzhak23479@gmail.com",
+              "to": "mail"
+            }
+          ],
+          "s": {
+            "col": 1,
+            "span": 24,
+            "mt": 20
+          }
+        }
+      ]
+    }
+  ]
+}

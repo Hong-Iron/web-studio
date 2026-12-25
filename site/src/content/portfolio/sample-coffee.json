@@ -1,0 +1,117 @@
+{
+  "title": "커피 봉투",
+  "date": "2026-08-30",
+  "summary": "볶은 정도를 얼룩의 색으로 나눈 봉투입니다.",
+  "role": "포장",
+  "cover": "sample-coffee-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a03b",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a033",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a034",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a035",
+          "type": "image",
+          "src": "sample-coffee-1.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 14
+          }
+        },
+        {
+          "id": "a036",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>볶은 정도를 얼룩의 색으로 나눈 봉투입니다.</p><p>예시 작업입니다. 관리 프로그램에서 지우고 실제 작업을 올려 주세요.</p>",
+          "s": {
+            "mt": 56,
+            "col": 16,
+            "span": 9
+          },
+          "m": {
+            "mt": 28
+          }
+        },
+        {
+          "id": "a037",
+          "type": "image",
+          "src": "sample-coffee-2.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 1
+          }
+        },
+        {
+          "id": "a038",
+          "type": "image",
+          "src": "sample-coffee-3.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 13
+          }
+        },
+        {
+          "id": "a039",
+          "type": "button",
+          "label": "메일로 작업 문의하기",
+          "to": "mail",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
+        },
+        {
+          "id": "a03a",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

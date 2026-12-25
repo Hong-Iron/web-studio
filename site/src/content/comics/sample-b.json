@@ -1,0 +1,75 @@
+{
+  "title": "일기",
+  "date": "2026-12-08",
+  "summary": "오늘 뭐 했더라.",
+  "role": "",
+  "cover": "sample-comic-b-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a056",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a052",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a053",
+          "type": "meta",
+          "s": {
+            "span": 12,
+            "mt": 12,
+            "col": 7
+          }
+        },
+        {
+          "id": "a054",
+          "type": "images",
+          "srcs": [
+            "sample-comic-b-1.webp",
+            "sample-comic-b-2.webp",
+            "sample-comic-b-3.webp"
+          ],
+          "layout": "stack",
+          "s": {
+            "mt": 56,
+            "gap": 20,
+            "col": 7,
+            "span": 12
+          }
+        },
+        {
+          "id": "a055",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

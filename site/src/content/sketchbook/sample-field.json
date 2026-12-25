@@ -1,0 +1,80 @@
+{
+  "title": "바람",
+  "date": "2026-12-04",
+  "summary": "선 천오백 개.",
+  "role": "",
+  "cover": "sample-field.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a04k",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a04f",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a04g",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a04h",
+          "type": "image",
+          "src": "sample-field.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 24
+          }
+        },
+        {
+          "id": "a04i",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>선 천오백 개.</p>",
+          "s": {
+            "mt": 32,
+            "span": 14
+          }
+        },
+        {
+          "id": "a04j",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

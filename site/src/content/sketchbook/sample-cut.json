@@ -1,0 +1,80 @@
+{
+  "title": "오린 종이",
+  "date": "2026-12-02",
+  "summary": "남은 색종이로.",
+  "role": "",
+  "cover": "sample-cut.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a04q",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a04l",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a04m",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a04n",
+          "type": "image",
+          "src": "sample-cut.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 24
+          }
+        },
+        {
+          "id": "a04o",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>남은 색종이로.</p>",
+          "s": {
+            "mt": 32,
+            "span": 14
+          }
+        },
+        {
+          "id": "a04p",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

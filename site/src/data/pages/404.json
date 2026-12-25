@@ -1,0 +1,82 @@
+{
+  "description": "",
+  "paper": "white",
+  "slug": "404",
+  "title": "없는 페이지",
+  "sections": [
+    {
+      "id": "a01l",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 96,
+        "pb": 240
+      },
+      "m": {
+        "pt": 58,
+        "pb": 173
+      },
+      "children": [
+        {
+          "id": "a01h",
+          "type": "blot",
+          "kind": "ink",
+          "seed": 23,
+          "rough": 42,
+          "drops": 7,
+          "move": 30,
+          "react": "push",
+          "vary": true,
+          "eyes": true,
+          "s": {
+            "free": true,
+            "x": 72,
+            "y": 14,
+            "w": 300,
+            "z": -1,
+            "color": "var(--ink)"
+          },
+          "m": {
+            "free": true,
+            "x": 50,
+            "y": 88,
+            "w": 140
+          }
+        },
+        {
+          "id": "a01i",
+          "type": "text",
+          "tag": "h1",
+          "html": "여기에는 아무것도 없습니다",
+          "s": {
+            "size": 76,
+            "span": 16
+          },
+          "m": {
+            "size": 42
+          }
+        },
+        {
+          "id": "a01j",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>주소가 바뀌었거나 지운 페이지입니다.</p>",
+          "s": {
+            "mt": 20,
+            "span": 14
+          }
+        },
+        {
+          "id": "a01k",
+          "type": "button",
+          "label": "첫 화면으로 가기",
+          "to": "",
+          "s": {
+            "mt": 36,
+            "span": 24
+          }
+        }
+      ]
+    }
+  ]
+}

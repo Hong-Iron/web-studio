@@ -1,0 +1,76 @@
+{
+  "title": "얼룩",
+  "date": "2026-12-21",
+  "summary": "잉크를 쏟은 날.",
+  "role": "",
+  "cover": "sample-comic-a-3.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a051",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a04x",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a04y",
+          "type": "meta",
+          "s": {
+            "span": 12,
+            "mt": 12,
+            "col": 7
+          }
+        },
+        {
+          "id": "a04z",
+          "type": "images",
+          "srcs": [
+            "sample-comic-a-1.webp",
+            "sample-comic-a-2.webp",
+            "sample-comic-a-3.webp",
+            "sample-comic-a-4.webp"
+          ],
+          "layout": "stack",
+          "s": {
+            "mt": 56,
+            "gap": 20,
+            "col": 7,
+            "span": 12
+          }
+        },
+        {
+          "id": "a050",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

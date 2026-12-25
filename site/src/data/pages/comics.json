@@ -1,0 +1,98 @@
+{
+  "description": "Zeroin의 짧은 만화입니다.",
+  "paper": "white",
+  "slug": "comics",
+  "title": "만화",
+  "sections": [
+    {
+      "id": "a015",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 96,
+        "pb": 160
+      },
+      "m": {
+        "pt": 58,
+        "pb": 115
+      },
+      "children": [
+        {
+          "id": "a011",
+          "type": "blot",
+          "kind": "ink",
+          "seed": 5,
+          "rough": 40,
+          "drops": 3,
+          "move": 30,
+          "react": "push",
+          "vary": true,
+          "eyes": true,
+          "s": {
+            "free": true,
+            "x": 84,
+            "y": 1,
+            "w": 120,
+            "z": -1,
+            "color": "var(--ink)"
+          },
+          "m": {
+            "free": true,
+            "x": 74,
+            "y": 0,
+            "w": 74
+          }
+        },
+        {
+          "id": "a012",
+          "type": "blot",
+          "kind": "wash",
+          "seed": 77,
+          "rough": 45,
+          "drops": 6,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": 60,
+            "y": 48,
+            "w": 170
+          },
+          "s": {
+            "free": true,
+            "x": -6,
+            "y": 52,
+            "w": 320,
+            "z": -1
+          }
+        },
+        {
+          "id": "a013",
+          "type": "text",
+          "tag": "h1",
+          "html": "만화",
+          "s": {
+            "size": 76,
+            "span": 16
+          },
+          "m": {
+            "size": 42
+          }
+        },
+        {
+          "id": "a014",
+          "type": "list",
+          "collection": "comics",
+          "layout": "reel",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 44
+          }
+        }
+      ]
+    }
+  ]
+}

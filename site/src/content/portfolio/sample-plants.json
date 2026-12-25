@@ -1,0 +1,117 @@
+{
+  "title": "밤의 식물",
+  "date": "2026-12-12",
+  "summary": "밤에 자라는 식물 이야기의 표지와 속지 그림입니다.",
+  "role": "표지, 삽화",
+  "cover": "sample-plants-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a023",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a01v",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a01w",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a01x",
+          "type": "image",
+          "src": "sample-plants-1.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 14
+          }
+        },
+        {
+          "id": "a01y",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>밤에 자라는 식물 이야기의 표지와 속지 그림입니다.</p><p>예시 작업입니다. 관리 프로그램에서 지우고 실제 작업을 올려 주세요.</p>",
+          "s": {
+            "mt": 56,
+            "col": 16,
+            "span": 9
+          },
+          "m": {
+            "mt": 28
+          }
+        },
+        {
+          "id": "a01z",
+          "type": "image",
+          "src": "sample-plants-2.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 1
+          }
+        },
+        {
+          "id": "a020",
+          "type": "image",
+          "src": "sample-plants-3.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 13
+          }
+        },
+        {
+          "id": "a021",
+          "type": "button",
+          "label": "메일로 작업 문의하기",
+          "to": "mail",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
+        },
+        {
+          "id": "a022",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

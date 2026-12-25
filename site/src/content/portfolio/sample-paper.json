@@ -1,0 +1,117 @@
+{
+  "title": "종이 가게",
+  "date": "2026-10-22",
+  "summary": "찢은 종이 한 조각이 로고입니다. 명함마다 조각의 모양이 다릅니다.",
+  "role": "로고, 명함",
+  "cover": "sample-paper-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a02u",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a02m",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a02n",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a02o",
+          "type": "image",
+          "src": "sample-paper-1.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 14
+          }
+        },
+        {
+          "id": "a02p",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>찢은 종이 한 조각이 로고입니다. 명함마다 조각의 모양이 다릅니다.</p><p>예시 작업입니다. 관리 프로그램에서 지우고 실제 작업을 올려 주세요.</p>",
+          "s": {
+            "mt": 56,
+            "col": 16,
+            "span": 9
+          },
+          "m": {
+            "mt": 28
+          }
+        },
+        {
+          "id": "a02q",
+          "type": "image",
+          "src": "sample-paper-2.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 1
+          }
+        },
+        {
+          "id": "a02r",
+          "type": "image",
+          "src": "sample-paper-3.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 13
+          }
+        },
+        {
+          "id": "a02s",
+          "type": "button",
+          "label": "메일로 작업 문의하기",
+          "to": "mail",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
+        },
+        {
+          "id": "a02t",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

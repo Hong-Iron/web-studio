@@ -1,0 +1,52 @@
+---
+import '../styles/site.css';
+import { drawSections, styles, themeCss } from '../lib/render.js';
+import { context, share, url } from '../lib/site';
+import { fontsFor } from '../lib/fonts';
+interface Props { page: any; item?: any }
+const { page, item } = Astro.props;
+const here = Astro.url.pathname.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length).split('/')[1] ?? '';
+const c = await context(page.sections, here, item);
+const { common } = c;
+const full = page.title ? `${page.title} | ${common.name}` : common.name;
+const description = page.description || common.description;
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const everything = [...common.header, ...page.sections, ...common.footer];
+const css = themeCss(common.theme, c.media) + styles(everything);
+const fonts = fontsFor(JSON.stringify([common.theme, everything]));
+const paper = page.paper === 'black' ? 'black' : 'white';
+const sound = page.sound?.src ? { ...page.sound, src: c.media(page.sound.src) } : null;
+---
+<!doctype html>
+<html lang="ko" data-paper={paper} data-home={page.slug === '' ? '' : undefined} data-root={url('')} data-leap={common.theme.leap ? JSON.stringify(common.theme.leap) : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content={(common.theme as any)[paper].paper} />
+    <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    {Astro.site && page.slug !== '404' && <link rel="canonical" href={abs(Astro.url.pathname)} />}
+    <meta property="og:type" content={item ? 'article' : 'website'} />
+    <meta property="og:site_name" content={common.name} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs(await share(item?.cover || page.share))} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {fonts.map((f) => <link rel="stylesheet" href={f} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <Fragment set:html={`<style>${css}</style>`} />
+  </head>
+  <body data-ink={common.theme.spill?.on ? common.theme.spill.colors.join('|') : undefined} data-sound={sound ? JSON.stringify(sound) : undefined}>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="top" set:html={drawSections(common.header, c)} />
+    <main id="main" set:html={drawSections(page.sections, c)} />
+    <footer set:html={drawSections(common.footer, c)} />
+    <script>
+      import { start } from '../lib/runtime.js';
+      start(document.body.dataset.sound ? JSON.parse(document.body.dataset.sound) : null);
+    </script>
+  </body>
+</html>

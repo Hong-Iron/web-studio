@@ -1,0 +1,117 @@
+{
+  "title": "비 오는 날의 극장",
+  "date": "2026-12-20",
+  "summary": "비가 오는 날에만 여는 극장의 포스터입니다. 빗줄기 사이에 우산 하나를 크게 놓았습니다.",
+  "role": "포스터",
+  "cover": "sample-rain-1.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a01u",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a01m",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a01n",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a01o",
+          "type": "image",
+          "src": "sample-rain-1.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 14
+          }
+        },
+        {
+          "id": "a01p",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>비가 오는 날에만 여는 극장의 포스터입니다. 빗줄기 사이에 우산 하나를 크게 놓았습니다.</p><p>예시 작업입니다. 관리 프로그램에서 지우고 실제 작업을 올려 주세요.</p>",
+          "s": {
+            "mt": 56,
+            "col": 16,
+            "span": 9
+          },
+          "m": {
+            "mt": 28
+          }
+        },
+        {
+          "id": "a01q",
+          "type": "image",
+          "src": "sample-rain-2.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 1
+          }
+        },
+        {
+          "id": "a01r",
+          "type": "image",
+          "src": "sample-rain-3.webp",
+          "s": {
+            "mt": 28,
+            "span": 12,
+            "col": 13
+          }
+        },
+        {
+          "id": "a01s",
+          "type": "button",
+          "label": "메일로 작업 문의하기",
+          "to": "mail",
+          "s": {
+            "mt": 72,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
+        },
+        {
+          "id": "a01t",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

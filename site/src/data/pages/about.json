@@ -1,0 +1,109 @@
+{
+  "description": "Zeroin을 소개합니다.",
+  "paper": "white",
+  "slug": "about",
+  "title": "소개",
+  "sections": [
+    {
+      "id": "a01g",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 96,
+        "pb": 200
+      },
+      "m": {
+        "pt": 58,
+        "pb": 144
+      },
+      "children": [
+        {
+          "id": "a01b",
+          "type": "blot",
+          "kind": "ink",
+          "seed": 23,
+          "rough": 42,
+          "drops": 7,
+          "move": 30,
+          "react": "push",
+          "vary": true,
+          "eyes": true,
+          "s": {
+            "free": true,
+            "x": 68,
+            "y": 2,
+            "w": 320,
+            "z": -1,
+            "color": "var(--ink)"
+          },
+          "m": {
+            "free": true,
+            "x": 64,
+            "y": -3,
+            "w": 104
+          }
+        },
+        {
+          "id": "a01c",
+          "type": "blot",
+          "kind": "wash",
+          "seed": 50,
+          "rough": 45,
+          "drops": 6,
+          "move": 30,
+          "react": "push",
+          "m": {
+            "free": true,
+            "x": -10,
+            "y": 70,
+            "w": 180
+          },
+          "s": {
+            "free": true,
+            "x": 50,
+            "y": 46,
+            "w": 300,
+            "z": -1
+          }
+        },
+        {
+          "id": "a01d",
+          "type": "text",
+          "tag": "h1",
+          "html": "Zeroin",
+          "s": {
+            "size": 76,
+            "span": 16
+          },
+          "m": {
+            "size": 42
+          }
+        },
+        {
+          "id": "a01e",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>그림과 디자인을 하고, 만화를 그리고, 글을 씁니다.</p><p>의뢰받은 작업은 검은 종이에, 혼자 좋아서 그린 것은 흰 종이에 둡니다. 두 가지는 섞지 않습니다.</p>",
+          "s": {
+            "mt": 48,
+            "span": 11,
+            "size": 20
+          },
+          "m": {
+            "size": 18
+          }
+        },
+        {
+          "id": "a01f",
+          "type": "button",
+          "label": "메일 쓰기",
+          "to": "mail",
+          "s": {
+            "mt": 40,
+            "span": 24
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+/** 로그인, 공개, 가져오기, 도메인 시험 (가짜 GitHub): node test/publish.mjs */
+import fs from 'node:fs';
+import { open } from './app.mjs'; import { mock } from './mock.mjs';
+let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, v ? '' : x); if (!v) bad++; };
+const shot = (p, n) => process.env.SHOT && p.screenshot({ path: `${process.env.SHOT}/${n}.png` });
+const m = await mock(), env = { ZEROIN_API: m.url }, a = await open(env), { page } = a, box = page.locator('#dialog');
+const until = (t, p = page) => p.locator('#dialog', { hasText: t }).waitFor({ timeout: 15000 });
+try {
+  await page.click('[data-do=publish]'); await until('GitHub 연결하기'); await shot(page, 'p-login');
+  await page.fill('[name=token]', 'wrong'); await box.locator('button[type=submit]').click(); await until('다시 로그인'); ok('틀린 열쇠를 알려 줌', true);
+  await page.fill('[name=token]', 'good'); await box.locator('button[type=submit]').click(); await until('공개 시작'); ok('열쇠로 로그인', true); await shot(page, 'p-start');
+  ok('열쇠가 그대로 저장되지 않음', !fs.existsSync(`${a.dir}/user/login.bin`) || !fs.readFileSync(`${a.dir}/user/login.bin`).includes('good'));
+  await page.click('[data-do=start]'); await page.waitForTimeout(500); await shot(page, 'p-run'); await until('공개했습니다'); await shot(page, 'p-done');
+  const name = 'zeroin-test.github.io', r = m.db.repos[name], tree = () => r.trees.get(r.commits.get(r.head).tree).map((f) => f.path);
+  ok('보관함 이름', !!r); ok('Pages 켜기', r.pages?.build_type === 'workflow'); ok('필요한 파일이 모두 올라감', ['package-lock.json', '.github/workflows/deploy.yml', '.zeroin-site', 'src/data/common.json', 'public/.nojekyll'].every((f) => tree().includes(f)), tree().filter((f) => !f.startsWith('src')).join()); ok('개인 파일이 안 올라감', !tree().some((f) => /node_modules|\.trash|state\.json|\.DS_Store/.test(f)));
+  await box.locator('button.main', { hasText: '닫기' }).click();
+  const posts = () => m.db.log.filter((l) => l.startsWith('POST') && l.endsWith('/git/blobs')).length, n = posts();
+  await page.click('[data-key="item/writing/sample-1"]'); await page.locator('#inspector .check', { hasText: '임시 저장' }).locator('input').check(); await page.locator('#inspector input[type=text]').first().fill('임시'); await page.locator('#inspector input[type=text]').first().blur();
+  await page.click('[data-do=publish]'); await page.click('[data-do=start]'); await until('공개했습니다'); ok('바뀐 파일만 올림, 임시 저장은 빼기', posts() - n <= 2 && !tree().includes('src/content/writing/sample-1.json'), `${posts() - n}`); await box.locator('button.main', { hasText: '닫기' }).click();
+  m.db.build = 'failure'; await page.click('[data-key="page/about"]'); await page.locator('#inspector textarea').first().fill('소개 설명'); await page.locator('#inspector textarea').first().blur(); await page.click('[data-do=publish]'); await page.click('[data-do=start]'); await until('공개하지 못했습니다'); ok('실패하면 기록 링크', await box.locator('button', { hasText: '자세한 기록' }).isVisible()); m.db.build = 'success'; await box.locator('button.main').click(); await until('공개했습니다'); ok('다시 하기로 복구', true); await box.locator('button', { hasText: '내 도메인' }).click();
+  await page.fill('[name=domain]', '한글 도메인'); await box.locator('button[type=submit]').click(); await until('도메인 모양이 아닙니다'); await page.fill('[name=domain]', 'taken.kr'); await box.locator('button[type=submit]').click(); await until('다른 GitHub 사이트'); ok('잘못된 도메인과 이미 쓰는 도메인', true);
+  await page.fill('[name=domain]', 'https://Example.CO.KR/'); await box.locator('button[type=submit]').click(); await until('example.co.kr 연결'); ok('도메인 연결과 DNS 표', (await box.locator('tbody tr').count()) === 5 && (await box.textContent()).includes('zeroin-test.github.io')); await page.click('[data-do=check]'); await box.locator('.note.bad').waitFor(); ok('연결 확인', true); await shot(page, 'p-domain'); await box.locator('button', { hasText: '연결 끊기' }).click(); await until('산 도메인'); ok('도메인 끊기', r.pages.cname === null); await box.locator('button', { hasText: '닫기' }).click();
+  const b = await open(env); await b.page.click('[data-do=publish]'); await b.page.fill('[name=token]', 'good'); await b.page.locator('#dialog button[type=submit]').click(); await until('공개 시작', b.page); await b.page.click('[data-do=start]'); await until('다른 컴퓨터', b.page); ok('다른 컴퓨터의 내용을 덮어쓰지 않음', true); await b.page.click('[data-do=pull]'); await b.page.locator('#dialog button.main').click(); await b.page.waitForFunction(() => /가져왔습니다/.test(document.getElementById('toast').textContent), null, { timeout: 15000 }); ok('공개된 내용 가져오기', JSON.parse(fs.readFileSync(`${b.site}/src/data/pages/about.json`)).description === '소개 설명' && !fs.existsSync(`${b.site}/src/content/writing/sample-1.json`)); await b.app.close();
+  const m2 = await mock({ foreign: true }), c = await open({ ZEROIN_API: m2.url, ZEROIN_CLIENT_ID: 'x' }); await c.page.click('[data-do=publish]'); await c.page.locator('#dialog button.main').click(); await until('ABCD-1234', c.page); await until('공개 시작', c.page); ok('코드로 로그인', true); await c.page.click('[data-do=start]'); await until('공개했습니다', c.page); ok('원래 있던 저장소는 건드리지 않음', !!m2.db.repos.zeroin && m2.db.repos['zeroin-test.github.io'].head === 'c0'); await c.app.close(); m2.close();
+  ok('화면 오류 없음', a.errors.filter((e) => !/404/.test(e)).length === 0, a.errors.join('\n').slice(0, 500));
+} catch (e) { ok('시험 중단', false, `${e.message.slice(0, 700)}\n${(await box.textContent().catch(() => '')).slice(0, 400)}`); }
+await a.app.close(); m.close(); process.exit(bad ? 1 : 0);

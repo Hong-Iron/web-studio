@@ -1,0 +1,76 @@
+{
+  "title": "말랑",
+  "date": "2026-12-15",
+  "summary": "예시 영상입니다. 유튜브 주소를 넣어도 됩니다.",
+  "role": "",
+  "cover": "sample-loop.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a042",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a03x",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a03y",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a03z",
+          "type": "video",
+          "src": "uploads/sample-loop.mp4",
+          "cover": "sample-loop.webp",
+          "s": {
+            "mt": 56,
+            "span": 18
+          }
+        },
+        {
+          "id": "a040",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>예시 영상입니다. 유튜브 주소를 넣어도 됩니다.</p>",
+          "s": {
+            "mt": 32,
+            "span": 14
+          }
+        },
+        {
+          "id": "a041",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

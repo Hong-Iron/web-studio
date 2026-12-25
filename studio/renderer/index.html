@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>Web Studio</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <header id="bar">
+      <b class="name">Web Studio</b>
+      <div id="where"></div>
+      <div class="mid">
+        <div class="seg" role="group" aria-label="화면 크기">
+          <button data-view="pc" aria-pressed="true">PC</button><button data-view="mobile" aria-pressed="false">모바일</button>
+        </div>
+        <button data-do="undo" title="되돌리기 (⌘Z)" disabled>되돌리기</button>
+        <button data-do="redo" title="다시 하기 (⇧⌘Z)" disabled>다시 하기</button>
+        <button data-do="try" aria-pressed="false" title="움직임, 소리, 링크를 실제처럼 써 봅니다">실제처럼 보기</button>
+      </div>
+      <button data-do="update" class="new" hidden></button>
+      <span id="saved" role="status">저장됨</span>
+      <button data-do="publish" class="main">공개하기</button>
+    </header>
+    <aside id="left">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="pages" aria-selected="true">페이지</button><button role="tab" data-tab="blocks" aria-selected="false">블록</button><button role="tab" data-tab="design" aria-selected="false">전체</button>
+      </nav>
+      <div id="panel"></div>
+    </aside>
+    <main id="stage"><div id="fit"><iframe id="canvas" src="preview.html" title="사이트 화면"></iframe></div></main>
+    <aside id="right"><div id="inspector"></div></aside>
+    <dialog id="dialog"></dialog>
+    <div id="toast" role="alert" hidden></div>
+    <script type="module" src="api.js"></script>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

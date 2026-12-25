@@ -1,0 +1,71 @@
+{
+  "title": "버리지 못한 메모지",
+  "date": "2026-12-05",
+  "summary": "서랍에서 나온 그림들",
+  "role": "",
+  "cover": "",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a05p",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a05l",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a05m",
+          "type": "meta",
+          "reader": true,
+          "s": {
+            "mt": 12,
+            "col": 7,
+            "span": 12
+          }
+        },
+        {
+          "id": "a05n",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>서랍을 정리하다가 메모지 한 묶음이 나왔다. 뒷면에 전부 그림이 있었다.</p><p>이 글은 예시입니다.</p>",
+          "s": {
+            "mt": 48,
+            "col": 7,
+            "span": 12
+          }
+        },
+        {
+          "id": "a05o",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 12,
+            "col": 7
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

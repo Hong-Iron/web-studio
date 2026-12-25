@@ -1,0 +1,80 @@
+{
+  "title": "밤바다",
+  "date": "2026-12-06",
+  "summary": "파도는 가로줄로 충분하다.",
+  "role": "",
+  "cover": "sample-sea.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a04e",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a049",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a04a",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a04b",
+          "type": "image",
+          "src": "sample-sea.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 24
+          }
+        },
+        {
+          "id": "a04c",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>파도는 가로줄로 충분하다.</p>",
+          "s": {
+            "mt": 32,
+            "span": 14
+          }
+        },
+        {
+          "id": "a04d",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

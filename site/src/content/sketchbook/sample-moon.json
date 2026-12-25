@@ -1,0 +1,80 @@
+{
+  "title": "달",
+  "date": "2026-12-01",
+  "summary": "점을 오만 번쯤 찍었다.",
+  "role": "",
+  "cover": "sample-moon.webp",
+  "sample": true,
+  "draft": false,
+  "sections": [
+    {
+      "id": "a04w",
+      "type": "section",
+      "paper": "",
+      "s": {
+        "pt": 80,
+        "pb": 140
+      },
+      "m": {
+        "pt": 48,
+        "pb": 101
+      },
+      "children": [
+        {
+          "id": "a04r",
+          "type": "title",
+          "s": {
+            "size": 60,
+            "span": 24
+          },
+          "m": {
+            "size": 36
+          }
+        },
+        {
+          "id": "a04s",
+          "type": "meta",
+          "s": {
+            "span": 24,
+            "mt": 12
+          }
+        },
+        {
+          "id": "a04t",
+          "type": "image",
+          "src": "sample-moon.webp",
+          "anim": {
+            "type": "ink",
+            "on": "view",
+            "dur": 1800
+          },
+          "s": {
+            "mt": 56,
+            "span": 24
+          }
+        },
+        {
+          "id": "a04u",
+          "type": "text",
+          "tag": "p",
+          "html": "<p>점을 오만 번쯤 찍었다.</p>",
+          "s": {
+            "mt": 32,
+            "span": 14
+          }
+        },
+        {
+          "id": "a04v",
+          "type": "turn",
+          "s": {
+            "mt": 120,
+            "span": 24
+          },
+          "m": {
+            "mt": 72
+          }
+        }
+      ]
+    }
+  ]
+}

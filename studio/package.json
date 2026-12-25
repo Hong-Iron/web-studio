@@ -1,0 +1,105 @@
+{
+  "name": "web-studio",
+  "productName": "Web Studio",
+  "version": "1.0.0",
+  "description": "사이트를 고치고 GitHub로 공개하는 프로그램",
+  "author": "Hong-Iron",
+  "private": true,
+  "main": "app/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run.mjs",
+    "mac": "electron-builder --mac --publish never",
+    "win": "electron-builder --win --publish never",
+    "manual": "node build/manual.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "marked": "^18.4.4",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "io.github.hong-iron.web-studio",
+    "artifactName": "web-studio-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "app/**",
+      "renderer/**",
+      "config.json",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../site",
+        "to": "site",
+        "filter": [
+          "**/*",
+          "!node_modules",
+          "!dist",
+          "!.astro",
+          "!node_modules/**",
+          "!dist/**",
+          "!.astro/**"
+        ]
+      },
+      {
+        "from": "../site/node_modules/@fontsource",
+        "to": "fonts"
+      },
+      {
+        "from": "../도메인-등록-가이드.html",
+        "to": "도메인-등록-가이드.html"
+      },
+      {
+        "from": "../사용-설명서.html",
+        "to": "사용-설명서.html"
+      }
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.graphics-design",
+      "icon": "build/icon.png",
+      "identity": "-"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Web Studio"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Hong-Iron",
+      "repo": "web-studio",
+      "releaseType": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hong-Iron/web-studio.git"
+  }
+}

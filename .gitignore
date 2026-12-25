@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# 의뢰 자료와 작업 메모는 올리지 않습니다.
+.claude/
+.impeccable/
+PRODUCT.md
+DESIGN.md
