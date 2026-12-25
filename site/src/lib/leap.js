@@ -182,7 +182,7 @@ function rest(img) { const b = img.closest('[data-anim]'); if (b) calm(b); }
 const showing = () => [...document.querySelectorAll('main img')].find((i) => { const r = i.getBoundingClientRect(); return r.width > 220 && !i.closest('.orbit') && i.complete && i.naturalWidth && Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) > Math.min(r.height, innerHeight) * 0.35; });
 
 /* ---------- 넘어가기 ---------- */
-/** 링크를 누른 것처럼 옮겨 갑니다. 작업실의 미리보기는 이 길로 페이지를 엽니다. */
+/** 링크를 누른 것처럼 옮겨 갑니다. Web Studio의 미리보기는 이 길로 페이지를 엽니다. */
 export function leave(url, opt = {}) {
   if (!inApp) return travel(new URL(url, location.href), opt);
   const a = document.createElement('a');
