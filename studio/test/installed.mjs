@@ -20,7 +20,8 @@ const p = spawn(exe, ['--remote-debugging-port=9333'], { stdio: 'inherit' });
 let b; for (let i = 0; i < 60 && !b; i++) { await new Promise((k) => setTimeout(k, 1000)); b = await chromium.connectOverCDP('http://127.0.0.1:9333').catch(() => null); }
 ok('켜짐', !!b);
 if (b) {
-  const page = b.contexts()[0].pages()[0];
+  let page; for (let i = 0; i < 60 && !page; i++) { page = b.contexts()[0].pages().find((x) => x.url().startsWith('zeroin:')); if (!page) await wait(1000); }
+  if (!page) { ok('창이 뜸', false); p.kill(); process.exit(1); }
   await page.waitForSelector('body[data-ready]', { timeout: 60000 }).catch(() => {});
   ok('사이트가 화면에 뜸', await page.evaluate(() => document.body.dataset.ready === '1'), await page.evaluate(() => document.body.innerText.slice(0, 300)));
   ok('이름', (await page.title()) === 'Web Studio');
