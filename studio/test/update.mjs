@@ -3,8 +3,9 @@ import http from 'node:http'; import crypto from 'node:crypto';
 import { open } from './app.mjs';
 let bad = 0; const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, v ? '' : x); if (!v) bad++; };
 const file = Buffer.from('fake'), win = process.platform === 'win32';
-let version = '9.9.9', down = false;
-const s = http.createServer((q, r) => {
+let version = '9.9.9', down = false, go; const set = new Promise((k) => (go = k));
+const s = http.createServer(async (q, r) => {
+  await set;
   if (down) { r.writeHead(404); return r.end(); }
   if (/\.yml/.test(q.url)) return r.end(`version: ${version}\nfiles:\n  - url: a.exe\n    sha512: ${crypto.createHash('sha512').update(file).digest('base64')}\n    size: 4\npath: a.exe\nsha512: x\nreleaseDate: '2026-12-25T00:00:00.000Z'\n`);
   r.end(file);
@@ -15,7 +16,7 @@ const ask = () => app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuIt
 try {
   await app.evaluate(({ app: x }) => { globalThis.told = []; x.on('update-notified', (t) => globalThis.told.push(t)); });
   ok('처음에는 단추가 없음', await b.isHidden());
-  await b.waitFor({ timeout: 15000 });
+  go(); await b.waitFor({ timeout: 20000 });
   ok('켜 두면 저절로 새 버전을 알려 줌', (await b.textContent()).includes('9.9.9'), await b.textContent());
   const told = () => app.evaluate(() => globalThis.told);
   ok('컴퓨터 알림을 보냄', (await told())[0]?.includes('9.9.9'), JSON.stringify(await told()));

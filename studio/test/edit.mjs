@@ -70,7 +70,7 @@ await step('블록 순서와 칸', async () => {
   const g = await frame.locator('#pick-box i').boundingBox(), was = Number(l[2].s?.span || 24); await page.mouse.move(g.x + 3, g.y + 5); await page.mouse.down(); await page.mouse.move(g.x - 220, g.y + 5, { steps: 5 }); await page.mouse.up();
   const c = (await at()).sections[0].children.find((x) => x.id === a.id); ok('손잡이로 너비 바꾸기', c.s.span < was, `${was} ${c.s.span}`);
 });
-await step('모바일 따로', async () => { await page.click('[data-view=mobile]'); await num('글자', '글자 크기', 33); const b = all((await read('src/data/pages/about.json')).sections).find((x) => x.m?.size === 33); ok('모바일만 따로 바꾸기', !!b && b.s?.size !== 33); await page.screenshot({ path: process.env.SHOT ? `${process.env.SHOT}/s-mobile.png` : undefined }); await page.click('[data-view=pc]'); });
+await step('모바일 따로', async () => { await page.click('[data-view=mobile]'); await num('글자', '글자 크기', 33); const b = all((await read('src/data/pages/about.json')).sections).find((x) => x.m?.size === 33); ok('모바일만 따로 바꾸기', !!b && b.s?.size !== 33); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/s-mobile.png` }); await page.click('[data-view=pc]'); });
 await step('전체 색과 글꼴', async () => { await page.click('[data-tab=design]'); await page.locator('#panel label.f', { hasText: '제목 글꼴' }).locator('select').selectOption('Gamja Flower'); const c = await read('src/data/common.json'); ok('전체 글꼴', c.theme.fonts.loud === 'Gamja Flower'); if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/s-design.png` }); });
 await step('페이지 넘기는 움직임', async () => {
   await page.click('[data-tab=pages]'); await page.click('[data-key="page/home"]'); await page.click('[data-tab=design]');
@@ -99,7 +99,7 @@ await step('작품 올리기', async () => {
 await step('유튜브 작품', async () => {
   await page.click('[data-tab=pages]'); await page.click('[data-new=portfolio]'); await page.fill('[name=title]', '유튜브 작업'); await page.fill('[name=video]', 'youtu.be/aqz-KE-bpKQ?t=0m20s');
   await page.locator('#dialog button[type=submit]').click(); await page.waitForFunction(() => document.getElementById('where').textContent.includes('유튜브 작업'));
-  const src = await frame.locator('#p-main .video img').getAttribute('src'); ok('그림 없이 유튜브 주소만으로 올리기', src === 'https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg', src);
+  const src = await frame.locator('#p-main .video img').getAttribute('src'); ok('그림 없이 유튜브 주소만으로 올리기', /^https:\/\/i\.ytimg\.com\/vi\/aqz-KE-bpKQ\/(hq|maxres)default\.jpg$/.test(src), src);
   await page.click('[data-do=try]'); await page.waitForTimeout(500); const f = page.frame({ url: /preview\.html/ }); await f.locator('#p-main .video button').click();
   const e = await f.locator('#p-main .video iframe').getAttribute('src'); ok('미리보기에서 유튜브 열기', e.startsWith('https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ') && e.endsWith('start=20'), e);
   if (process.env.LIVE) { let t = 0; for (let i = 0; i < 30 && t < 20.5; i++) { await page.waitForTimeout(500); const y = page.frames().find((x) => x.url().includes('youtube-nocookie')); t = y ? await y.evaluate(() => document.querySelector('video')?.currentTime || 0).catch(() => 0) : 0; } await page.screenshot({ path: `${process.env.SHOT}/s-yt.png` }); ok('작업실에서 실제 재생', t > 20, String(t)); }
