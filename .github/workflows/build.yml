@@ -31,11 +31,15 @@ jobs:
         run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./studio/package.json').version")"
       - run: npm ci --prefix site
       - run: npm ci --prefix studio
+      - name: Electron 받아 두기
+        run: node studio/node_modules/electron/install.js
       - run: npm test --prefix studio
       - run: npm run ${{ matrix.name }} --prefix studio
-      - name: 윈도우에 설치하고 켜 보기
+      - name: 윈도우에 설치하고 켜고 업데이트해 보기
         if: matrix.name == 'win'
-        run: node studio/test/installed.mjs studio/dist/web-studio-win-x64.exe
+        run: |
+          (cd studio && npx electron-builder --win --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=next)
+          node studio/test/installed.mjs studio/dist/web-studio-win-x64.exe studio/next
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
@@ -55,6 +59,6 @@ jobs:
         with:
           path: files
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Web Studio ${GITHUB_REF_NAME#v}" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" files/*.exe files/*.dmg files/*.blockmap files/*.yml --repo "$GITHUB_REPOSITORY" --title "Web Studio ${GITHUB_REF_NAME#v}" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

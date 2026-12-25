@@ -1,5 +1,6 @@
 node_modules/
 dist/
+studio/next/
 .astro/
 .DS_Store
 # 의뢰 자료와 작업 메모는 올리지 않습니다.
