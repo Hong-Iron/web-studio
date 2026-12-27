@@ -13,19 +13,19 @@ module.exports = function github({ store, state, api = 'https://api.github.com',
     let res;
     try {
       res = await fetch(api + path, { method, headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'web-studio', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout(120000) });
-    } catch { throw new Problem('인터넷에 연결되지 않았습니다. 연결을 확인하고 다시 눌러 주세요.', 'OFFLINE'); }
+    } catch { throw new Problem('인터넷에 연결되지 않았습니다. 연결을 확인하고 다시 시도해 주세요.', 'OFFLINE'); }
     if (allow.includes(res.status)) return { status: res.status, data: null, headers: res.headers };
     const data = res.status === 204 ? null : await res.json().catch(() => null);
     if (res.ok) return { status: res.status, data, headers: res.headers };
     if (res.status === 401) throw new Problem('GitHub 로그인이 풀렸습니다. 다시 로그인해 주세요.', 'LOGIN');
-    if (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(data?.message))) throw new Problem('GitHub이 잠시 쉬라고 합니다. 몇 분 뒤에 다시 눌러 주세요.', 'LIMIT');
+    if (res.status === 403 && (res.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(data?.message))) throw new Problem('GitHub 요청이 많아 잠시 제한되었습니다. 몇 분 뒤에 다시 눌러 주세요.', 'LIMIT');
     if (/verif/i.test(data?.message || '')) throw new Problem('GitHub에서 보낸 이메일 인증을 먼저 끝내 주세요.', 'VERIFY', `${web}/settings/emails`);
-    throw new Problem(`GitHub에서 거절했습니다: ${data?.message || res.status}`, `HTTP${res.status}`);
+    throw new Problem(`GitHub에서 요청을 거절했습니다: ${data?.message || res.status}`, `HTTP${res.status}`);
   }
   async function accept(token) {
     const { data, headers } = await call('GET', '/user', null, { token });
     const scopes = (headers.get('x-oauth-scopes') || '').split(/,\s*/);
-    for (const s of ['repo', 'workflow']) if (!scopes.includes(s)) throw new Problem(`토큰에 ${s} 권한이 빠졌습니다. 권한 두 개(repo, workflow)를 켜고 다시 만들어 주세요.`, 'SCOPE');
+    for (const s of ['repo', 'workflow']) if (!scopes.includes(s)) throw new Problem(`GitHub 토큰에 ${s} 권한이 빠졌습니다. 권한 두 개(repo, workflow)를 켜고 다시 만들어 주세요.`, 'SCOPE');
     if (state.get().login && state.get().login !== data.login) state.set({ repo: null, head: null, url: null, domain: null });
     state.token(token);
     state.set({ login: data.login });
@@ -37,17 +37,17 @@ module.exports = function github({ store, state, api = 'https://api.github.com',
     const mine = ++cancel;
     const post = async (p, b) => (await fetch(web + p, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(b) })).json();
     const d = await post('/login/device/code', { client_id: clientId, scope: 'repo workflow' });
-    if (!d.device_code) throw new Problem('GitHub 로그인 코드를 받지 못했습니다.', 'DEVICE');
+    if (!d.device_code) throw new Problem('GitHub 로그인 코드를 받지 못했습니다. 잠시 뒤에 다시 시도해 주세요.', 'DEVICE');
     show({ code: d.user_code, link: d.verification_uri });
     let gap = (d.interval || 5) * 1000;
     const end = Date.now() + (d.expires_in || 900) * 1000;
     while (Date.now() < end) {
       await wait(gap);
-      if (mine !== cancel) throw new Problem('로그인을 그만두었습니다.', 'STOP');
+      if (mine !== cancel) throw new Problem('로그인을 취소했습니다.', 'STOP');
       const r = await post('/login/oauth/access_token', { client_id: clientId, device_code: d.device_code, grant_type: 'urn:ietf:params:oauth:grant-type:device_code' });
       if (r.access_token) return accept(r.access_token);
       if (r.error === 'slow_down') gap += 5000;
-      else if (r.error !== 'authorization_pending') throw new Problem(r.error === 'access_denied' ? 'GitHub에서 허용하지 않음을 눌렀습니다.' : '로그인 코드가 만료되었습니다. 다시 눌러 주세요.', 'DEVICE');
+      else if (r.error !== 'authorization_pending') throw new Problem(r.error === 'access_denied' ? 'GitHub에서 로그인을 허용하지 않았습니다.' : '로그인 코드가 만료되었습니다. 다시 눌러 주세요.', 'DEVICE');
     }
     throw new Problem('로그인 시간이 지났습니다. 다시 눌러 주세요.', 'DEVICE');
   }
@@ -86,11 +86,11 @@ module.exports = function github({ store, state, api = 'https://api.github.com',
   /** 공개하기: 저장소 준비, 바뀐 파일만 올리기, 사이트가 열릴 때까지 기다리기 */
   async function publish(say, { force = false } = {}) {
     if (!state.token()) throw new Problem('먼저 GitHub에 로그인해 주세요.', 'LOGIN');
-    say('repo', '사이트 보관함을 준비합니다');
+    say('repo', 'GitHub 저장소를 준비합니다');
     const made = await ensureRepo();
     await ensurePages();
     const remote = await remoteTree(), known = state.get().head;
-    if (!made && !force && remote.head !== known && remote.files.some((f) => f.path === '.zeroin-site')) throw new Problem('다른 컴퓨터에서 공개한 내용이 있습니다. 먼저 가져오거나, 이 컴퓨터의 내용으로 덮어쓸 수 있습니다.', 'REMOTE');
+    if (!made && !force && remote.head !== known && remote.files.some((f) => f.path === '.zeroin-site')) throw new Problem('다른 컴퓨터에서 공개한 내용이 있습니다. 먼저 가져오거나 이 컴퓨터의 내용으로 덮어쓸 수 있습니다.', 'REMOTE');
     say('upload', '바뀐 파일을 찾습니다');
     const have = new Set(remote.files.map((f) => f.sha)), entries = [], need = [];
     for (const rel of await store.files()) {
@@ -125,7 +125,7 @@ module.exports = function github({ store, state, api = 'https://api.github.com',
       const run = (await call('GET', `${R()}/actions/runs?head_sha=${head}&per_page=5`)).data.workflow_runs.find((r) => Date.parse(r.created_at || 0) >= after);
       if (!run || run.status !== 'completed') { say('build', '사이트를 만드는 중입니다. 보통 1~2분 걸립니다', Math.min(0.95, (Date.now() - t0) / 120000)); continue; }
       if (run.conclusion === 'success') return;
-      throw new Problem('사이트를 만들다가 멈췄습니다. 다시 공개해 보고, 계속 안 되면 아래 기록을 제작자에게 보내 주세요.', 'BUILD', run.html_url);
+      throw new Problem('사이트를 만들다가 멈췄습니다. 다시 공개해 보고 계속 안 되면 아래 기록을 제작자에게 보내 주세요.', 'BUILD', run.html_url);
     }
     throw new Problem('아직 끝나지 않았습니다. 몇 분 뒤에 사이트를 열어 보세요.', 'SLOW', `${web}/${state.get().login}/${state.get().repo}/actions`);
   }
@@ -166,11 +166,11 @@ module.exports = function github({ store, state, api = 'https://api.github.com',
   }
   async function setDomain(say, raw) {
     const domain = cleanDomain(raw);
-    if (domain && !/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]+)$/.test(domain)) throw new Problem('도메인 모양이 아닙니다. 예: zeroin.kr (한글 도메인은 xn-- 로 시작하는 주소로 넣어 주세요.)', 'DOMAIN');
-    if (!state.get().url) throw new Problem('먼저 공개하기를 한 번 해 주세요.', 'FIRST');
-    say('domain', 'GitHub에 도메인을 알립니다');
+    if (domain && !/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+([a-z]{2,63}|xn--[a-z0-9-]+)$/.test(domain)) throw new Problem('올바른 도메인 형식이 아닙니다. 예: zeroin.kr (한글 도메인은 xn-- 로 시작하는 주소로 넣어 주세요.)', 'DOMAIN');
+    if (!state.get().url) throw new Problem('먼저 사이트를 한 번 공개해 주세요.', 'FIRST');
+    say('domain', 'GitHub에 도메인을 등록합니다');
     try { await call('PUT', `${R()}/pages`, { cname: domain || null, build_type: 'workflow' }); }
-    catch (e) { if (e.code === 'HTTP400' || e.code === 'HTTP409' || e.code === 'HTTP422') throw new Problem('이 도메인은 다른 GitHub 사이트에서 쓰고 있거나 쓸 수 없습니다.', 'TAKEN'); throw e; }
+    catch (e) { if (e.code === 'HTTP400' || e.code === 'HTTP409' || e.code === 'HTTP422') throw new Problem('이 도메인은 다른 GitHub 사이트에서 이미 쓰고 있거나 사용할 수 없습니다.', 'TAKEN'); throw e; }
     const after = Date.now() - 60000;
     await rebuild();
     await waitBuild(say, state.get().head, true, after);

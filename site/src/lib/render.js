@@ -5,6 +5,7 @@
  * 블록: { id, type, ...내용, s: 모양, m: 모바일에서만 다른 모양, line, anim, sound, children }
  */
 import { still, clip } from './shape.js';
+import { DOODLES, crayonOf, doodleSvg, paperVars, sheetOf } from './doodles.js';
 
 export const PERSONAL = ['sketchbook', 'comics', 'writing'];
 export const COLLECTIONS = { portfolio: '포트폴리오', sketchbook: '낙서장', comics: '만화', writing: '글' };
@@ -36,12 +37,25 @@ export function imagesNeeded(sections, items) {
   const set = new Set();
   walk(sections, (b) => {
     if (b.type === 'image' && b.src) set.add(b.src);
-    if ((b.type === 'logo' || b.type === 'blot') && b.src) set.add(b.src);
+    if (['logo', 'blot', 'doodle'].includes(b.type) && b.src) set.add(b.src);
+    if (b.type === 'doodle' && b.face) set.add(b.face);
     if (b.type === 'video' && b.cover) set.add(b.cover);
     if (b.type === 'images') (b.srcs || []).forEach((s) => set.add(s));
     if (b.type === 'list') pickItems(b, items).forEach((it) => [it.cover, ...filmsOf(it).map((v) => v.b.cover), ...picturesOf(it).slice(0, b.layout === 'orbit' || b.layout === 'ring' ? 8 : 4)].filter(Boolean).forEach((s) => set.add(s)));
   });
   return [...set];
+}
+/** 빈 종이를 눌렀을 때 그려지는 낙서의 종류 */
+export const popOf = (s = {}) => (s.kinds || Object.keys(DOODLES)).filter((k) => DOODLES[k]).join('|');
+/** 화면을 떠다니는 낙서. 페이지마다 끌 수 있습니다. */
+export const floatPics = (t = {}, page = {}) => (t.float?.on && page.float !== false ? (t.float.pics || []).filter((p) => p.src) : []);
+export function floatOf(t = {}, page = {}, img = () => null) {
+  const f = t.float;
+  if (!f?.on || page.float === false) return '';
+  // 페이지에 크게 붙여 둔 그림은 떠다니는 쪽에서 뺍니다.
+  const here = new Set(); walk(page.sections, (b) => b.type === 'doodle' && b.src && here.add(b.src));
+  const pics = floatPics(t, page).filter((p) => !here.has(p.src)).map((p) => ({ src: img(p.src)?.src, ...(p.face && img(p.face) ? { face: img(p.face).src } : {}) })).filter((p) => p.src);
+  return JSON.stringify({ n: num(f.count) ?? 9, size: num(f.size) ?? 90, speed: num(f.speed) ?? 100, a: f.react || 'push', kinds: (f.kinds || Object.keys(DOODLES)).filter((k) => DOODLES[k]), pics });
 }
 export const pickItems = (b, items) => {
   const all = items(b.collection) || [];
@@ -114,7 +128,7 @@ export function styles(sections) {
         if (v('pt') !== undefined) o.push(`padding-top:${sz(v('pt'))}`);
         if (v('pb') !== undefined) o.push(`padding-bottom:${sz(v('pb'))}`);
         if (v('minh')) o.push(`min-height:${v('minh')}vh`);
-        if (x.bg) o.push(`--paper:${css(x.bg)}`);
+        if (x.bg) o.push(`--paper:${css(x.bg)};background-color:var(--paper)`);
         if (x.color) o.push(`--ink:${css(x.color)}`);
         if (v('opacity') !== undefined) o.push(`opacity:${v('opacity') / 100}`);
         if (v('maxw')) o.push(`--max:${v('maxw')}px`);
@@ -146,17 +160,17 @@ function colorName(hex) {
 }
 
 /* ---------- 선 ---------- */
-export const LINE = { type: 'plain', width: 1, wobble: 3.5, draw: true };
+export const LINE = { type: 'pen', width: 2.4, wobble: 2.5, draw: true };
 /** 선 하나의 속성. plain은 CSS로, 나머지(크레용, 연필 등)는 캔버스로 그립니다. */
 const lineAttr = (kind, l, extra = {}, style = '') => {
   const v = { ...LINE, ...extra, ...(l || {}) };
   const st = (more) => (style || more ? ` style="${esc([style, more].filter(Boolean).join(';'))}"` : '');
   if (v.type === 'plain') return `data-hair="${kind}"${st(`--lw:${num(v.width) ?? 1}px${v.color ? `;--lc:${css(v.color)}` : ''}`)}`;
-  const w = num(v.width) > 1 || (l && l.width !== undefined) ? num(v.width) : 8;
-  return `data-crayon="${kind}" data-line="${esc(JSON.stringify({ t: v.type, w, b: num(v.wobble), c: v.color ? css(v.color) : '', d: v.draw !== false, s: num(v.seed) }))}"${st('')}`;
+  const w = v.type === 'pen' ? num((l || {}).width) ?? 2.4 : l && num(l.width) !== undefined ? num(l.width) : num(extra.width) ?? 8;
+  return `data-crayon="${kind}" data-line="${esc(JSON.stringify({ t: v.type, w, b: num(v.wobble) ?? 2.5, c: v.color ? css(v.color) : '', d: v.draw !== false, s: num(v.seed) }))}"${st('')}`;
 };
 const has = (l) => l && l.type && l.type !== 'none';
-const frame = (b, inner, base = {}, cls = '') => has(b.line) ? `<span class="frame ${cls}" ${lineAttr('frame', b.line, base)}>${inner}</span>` : `<span class="frame bare ${cls}">${inner}</span>`;
+const frame = (b, inner, base = {}, cls = '') => { const body = cls ? inner : `<span class="in">${inner}</span>`; return has(b.line) ? `<span class="frame ${cls}" ${lineAttr('frame', b.line, base)}>${body}</span>` : `<span class="frame bare ${cls}">${body}</span>`; };
 
 /* ---------- 조각 ---------- */
 const PLAY = '<svg class="play" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 18v28l23-14Z"/></svg>';
@@ -203,14 +217,29 @@ function drawList(b, c) {
   const cover = (it, o = {}) => coverOf(it) ? frame(b, pic(coverOf(it), c, o) + (o.play && hasVideo(it) ? PLAY : '')) : '';
   if (b.layout === 'orbit' || b.layout === 'ring') return drawOrbit(b, c, items, link);
   if (b.layout === 'lines') return `<ul class="lines">${items.map((it, i) => `<li><a href="${link(it)}">${esc(it.title)}${badge(it)}</a></li>`).join('')}</ul>`;
-  if (b.layout === 'titles') return `<ul class="posts">${items.map((it, i) => `<li><a href="${link(it)}"><${H}><span class="u">${esc(it.title)}</span>${badge(it)}</${H}><p>${esc(it.summary)}</p><time datetime="${esc(it.date)}">${day(it.date)}</time></a></li>`).join('')}</ul>`;
+  const thumb = (it) => { const n = b.thumb === false ? '' : coverOf(it) || picturesOf(it)[0]; return n ? `<span class="post-pic">${frame({ line: has(b.line) ? b.line : { type: 'pen' } }, pic(n, c, { sizes: '(max-width:760px) 34vw, 220px' }))}</span>` : ''; };
+  if (b.layout === 'titles') return `<ul class="posts">${items.map((it, i) => `<li><a href="${link(it)}"${thumb(it) ? ' class="has-pic"' : ''}>${thumb(it)}<${H}><span class="u">${esc(it.title)}</span>${badge(it)}</${H}><p>${esc(it.summary)}</p><time datetime="${esc(it.date)}">${day(it.date)}</time></a></li>`).join('')}</ul>`;
+  if (b.layout === 'book') return drawBooks(b, c, items, link, H);
   if (b.layout === 'cover') return items.map((it) => `<a class="work" href="${link(it)}">${cover(it, { alt: it.title, sizes: '(max-width:760px) 92vw, 34vw', play: true })}</a>`).join('');
   const cuts = (it, n) => { const p = picturesOf(it); return (p.length ? p : [coverOf(it)]).filter(Boolean).slice(0, n); };
   if (b.layout === 'cuts') return items.map((it) => `<a class="work" href="${link(it)}">${frame(b, `<span class="cuts">${cuts(it, 3).map((s, i) => pic(s, c, { alt: i ? '' : it.title, sizes: '(max-width:760px) 80vw, 24vw' })).join('')}</span>`, {}, 'tall')}</a>`).join('');
   if (b.layout === 'reel') return `<ul class="comics">${items.map((it, i) => `<li><a class="work" href="${link(it)}"><${H}><span class="u">${esc(it.title)}</span>${badge(it)}</${H}><p class="meta">${esc(it.summary)}</p>${frame(b, cuts(it, 4).map((s) => { const m = c.img(s); return `<span class="cut" style="aspect-ratio:${m ? Math.max(m.w / m.h, 0.8).toFixed(3) : 1}">${pic(s, c, { sizes: '(max-width:760px) 45vw, 24vw' })}</span>`; }).join(''), { seed: i * 7 + 90 }, 'reel')}</a></li>`).join('')}</ul>`;
   const n = items.length, cols = num(b.cols) || 0, pairs = [5, 7, 7, 5];
-  const span = (i) => cols ? 12 / Math.min(cols, 6) : b.collection === 'portfolio' ? (n === 1 ? 8 : n % 2 ? (i < 3 ? [4, 5, 3][i] : pairs[(i - 3) % 4]) : pairs[i % 4]) : [5, 3, 4, 4, 3, 5][i % 6];
-  return `<ul class="works${b.bottom ? ' to-bottom' : ''}">${items.map((it, i) => `<li style="--span:${span(i)}"><a class="work" href="${link(it)}">${cover(it, { sizes: `(max-width:760px) 92vw, ${Math.round(span(i) * 7.8)}vw`, eager: i === 0 && !b.count, play: true })}<${H}><span class="u">${esc(it.title)}</span>${badge(it)}</${H}></a><p class="meta">${it.role ? esc(it.role) : `<time datetime="${esc(it.date)}">${day(it.date)}</time>`}</p></li>`).join('')}</ul>`;
+  const span = (i) => cols ? 12 / Math.min(cols, 6) : b.dense ? [3, 2, 4, 3, 3, 4, 2, 3][i % 8] : b.big ? (n === 1 ? 8 : n % 2 ? (i < 3 ? [4, 5, 3][i] : pairs[(i - 3) % 4]) : pairs[i % 4]) : [5, 3, 4, 4, 3, 5][i % 6];
+  return `<ul class="works${b.bottom ? ' to-bottom' : ''}${b.dense ? ' dense' : ''}">${items.map((it, i) => `<li style="--span:${span(i)};--turn:${b.straight ? 0 : [-1.3, 0.9, -0.6, 1.4, 0.5, -1.1, 1.2][i % 7]}deg;--down:${[0, 34, 10, 52, 18, 0, 40][i % 7]}px"><a class="work" href="${link(it)}">${cover(it, { sizes: `(max-width:760px) 92vw, ${Math.round(span(i) * 7.8)}vw`, eager: i === 0 && !b.count, play: true })}<${H}><span class="u">${esc(it.title)}</span>${badge(it)}</${H}></a><p class="meta">${it.role ? esc(it.role) : `<time datetime="${esc(it.date)}">${day(it.date)}</time>`}</p></li>`).join('')}</ul>`;
+}
+/** 만화책 한 권의 앞면. 표지 그림이 없으면 색종이에 제목을 적어 표지로 씁니다. */
+function bookFace(it, c, o = {}) {
+  const k = it.book || {}, src = it.cover && (String(it.cover).startsWith(YT) || c.img(it.cover)) ? it.cover : '', named = k.title ?? !src, art = DOODLES[k.doodle] ? k.doodle : '';
+  return `<span class="front${src ? '' : ' drawn'}"${k.color ? ` style="--tint:${css(k.color)}"` : ''}>${src ? pic(src, c, o) : ''}${named ? `<span class="front-title">${esc(it.title)}</span>` : ''}${art ? doodleSvg(art, 7, crayonOf(art), 'front-art') : ''}</span>`;
+}
+/** 겹쳐 놓은 책. 마우스를 올리면 뒤에 있던 장들이 부채처럼 펼쳐집니다. */
+function drawBooks(b, c, items, link, H) {
+  const most = Math.max(1, Math.min(4, num(b.leaves) || 3)), pen = (kind, seed) => lineAttr(kind, has(b.line) ? b.line : { type: 'pen', width: 2.8 }, { seed });
+  return `<ul class="books${b.solo || items.length === 1 ? ' solo' : ''}">${items.map((it, i) => {
+    const pages = picturesOf(it), leaves = (pages.length ? pages : []).slice(0, most), to = link(it);
+    return `<li><div class="book" style="--n:${leaves.length}">${leaves.map((s, k) => `<a class="leaf" style="--i:${k + 1}" href="${to}${b.to === 'index' ? '' : `#cut-${k + 1}`}" aria-label="${esc(it.title)} ${k + 1}번째 그림 보기"><span class="leaf-in">${pic(s, c, { sizes: '(max-width:760px) 50vw, 320px' })}</span><b>${esc(b.peek || '이미지 보기')}</b><i ${pen('frame', i * 9 + k + 30)}></i></a>`).reverse().join('')}<a class="front-link" href="${to}" aria-label="${esc(it.title)} 펼치기">${bookFace(it, c, { sizes: '(max-width:760px) 60vw, 340px' })}<i ${pen('book', i * 9 + 21)}></i></a></div>${b.plain ? '' : `<${H}><a href="${to}"><span class="u">${esc(it.title)}</span></a>${badge(it)}</${H}><p class="meta">${esc(it.summary)}</p>`}</li>`;
+  }).join('')}</ul>`;
 }
 /** 고리로 서 있는 작품들. 여기서는 보통 목록을 만들고, orbit.js가 켜지면 고리로 바뀝니다. */
 function drawOrbit(b, c, items, link) {
@@ -239,7 +268,7 @@ const TYPES = {
   title: (b, c) => c.item ? `<${b.tag || 'h1'}><span class="edit" data-edit="@title">${esc(c.item.title)}</span>${badge(c.item)}</${b.tag || 'h1'}>` : '',
   meta: (b, c) => c.item ? `<p class="meta">${c.item.role ? `<span class="edit" data-edit="@role">${esc(c.item.role)}</span>` : ''}<time datetime="${esc(c.item.date)}">${day(c.item.date)}</time>${b.reader ? '<button type="button" data-reader aria-pressed="false"><span class="u">큰 글씨로 읽기</span></button>' : ''}</p>` : '',
   image: (b, c) => { const h = href(b.to, c), f = frame(b, pic(b.src, c, { alt: b.alt || (c.item ? c.item.title : ''), sizes: '(max-width:760px) 92vw, 80vw', style: crop(b) })); return h ? `<a class="work" href="${esc(h)}"${out(h)}>${f}</a>` : f; },
-  images: (b, c) => `<div class="pile pile-${['row', 'grid'].includes(b.layout) ? b.layout : 'stack'}" style="--cols:${num(b.cols) || 3}">${(b.srcs || []).map((s, i) => frame(b, pic(s, c, { alt: `${c.item ? c.item.title : b.alt || '그림'} ${i + 1}`, eager: i === 0, sizes: '(max-width:760px) 92vw, 60vw' }))).join('') || '<span class="lost">그림을 골라 주세요</span>'}</div>`,
+  images: (b, c) => `<div class="pile pile-${['row', 'grid'].includes(b.layout) ? b.layout : 'stack'}" style="--cols:${num(b.cols) || 3}">${(b.srcs || []).map((s, i) => (c.item ? `<span class="spot" id="cut-${picturesOf(c.item).indexOf(s) + 1}"></span>` : '') + frame(b, pic(s, c, { alt: `${c.item ? c.item.title : b.alt || '그림'} ${i + 1}`, eager: i === 0, sizes: '(max-width:760px) 92vw, 60vw' }))).join('') || '<span class="lost">그림을 골라 주세요</span>'}</div>`,
   video(b, c) {
     const e = film(b.src), i = b.cover && c.img(b.cover), t = esc(b.alt || (c.item ? c.item.title : '영상'));
     const body = !b.src ? '<span class="lost">영상 파일이나 유튜브 주소를 넣어 주세요</span>' : e ? `<button type="button" data-embed="${esc(e.src)}" data-title="${t}" aria-label="${t} 재생"${e.tall ? ' class="tall"' : ''}>${i ? `<img src="${esc(i.src)}" alt="" width="${i.w}" height="${i.h}">` : e.thumb ? pic(e.thumb, c) : ''}${PLAY}</button>` : `<video ${b.auto ? 'autoplay muted loop' : 'controls'} playsinline preload="metadata"${i ? ` poster="${esc(i.src)}"` : ''} src="${esc(c.media(b.src))}"></video>`;
@@ -259,6 +288,19 @@ const TYPES = {
     const o = { k: b.kind || 'ink', s: num(b.seed) ?? 1, r: num(b.rough) ?? 45, n: num(b.drops) ?? 6, m: num(b.move) ?? 30, a: b.react || 'push', d: b.drag !== false, h: b.home !== false, p: b.splash !== false, ...(b.eyes ? { e: true } : {}), ...(b.vary ? { v: true } : {}), ...(i ? { src: i.src, tint: !!b.tint } : {}) };
     return `<span class="blot" aria-hidden="true" data-blot="${esc(JSON.stringify(o))}">${i ? `<img src="${esc(i.src)}" alt="">` : still(o)}</span>`;
   },
+  /** 낙서. 설정의 뜻은 doodle.js 머리말에 있습니다. */
+  doodle(b, c) {
+    const i = b.shape === 'image' ? c.img(b.src) : null, f = i && b.face ? c.img(b.face) : null;
+    if (b.shape === 'image' && !i) return '<span class="lost">그림을 골라 주세요</span>';
+    const k = i ? 'image' : DOODLES[b.shape] ? b.shape : 'star', s = num(b.seed) ?? 1, fill = b.fill || '';
+    const o = { k, s, m: num(b.move) ?? 40, a: b.react || 'push', d: b.drag !== false, ...(num(b.width) ? { w: num(b.width) } : {}), ...(fill ? { c: css(fill) } : {}), ...(i ? { src: i.src } : {}), ...(f ? { face: f.src } : {}) };
+    return `<span class="doodle" aria-hidden="true" data-doodle="${esc(JSON.stringify(o))}">${i ? `<img src="${esc(i.src)}" alt="">` : doodleSvg(k, s, fill === 'none' ? '' : css(fill) || crayonOf(k))}</span>`;
+  },
+  /** 댓글. 주소를 이어 두지 않으면 방문자의 브라우저에만 남습니다. comments.js가 채웁니다. */
+  comments(b, c) {
+    const post = c.item?.collection ? `${c.item.collection}/${c.item.id}` : `page/${c.here || 'home'}`;
+    return `<section class="talk" data-talk="${esc(JSON.stringify({ post, url: c.common.comments?.url || '' }))}"><h2><span class="edit" data-edit="label">${esc(b.label || '댓글')}</span><span class="talk-n"></span></h2><ul class="notes"></ul><p class="talk-say" role="status"></p><form><label class="talk-name"><span>이름</span><input name="name" maxlength="20" autocomplete="nickname" required></label><label class="talk-text"><span>댓글</span><textarea name="text" maxlength="1000" rows="4" required placeholder="${esc(b.hint || '')}"></textarea><i ${lineAttr('frame', { type: 'pen' }, { seed: 77 })}></i></label><label class="talk-trap" aria-hidden="true">비워 두세요<input name="site" tabindex="-1" autocomplete="off"></label><button class="btn" type="submit"><span class="ring" ${lineAttr('frame', { type: 'pen' }, { seed: 78 })}></span>남기기</button></form></section>`;
+  },
   pad: (b) => `<div class="pad" data-pad><div class="sheet" ${lineAttr('frame', b.line, {}, `aspect-ratio:${css(b.ratio || '5/4').replace(':', '/')}`)}><p class="hint"><span class="edit" data-edit="hint">${esc(b.hint || '')}</span></p><canvas class="paper" aria-hidden="true"></canvas></div><div class="sticks" role="group" aria-label="색 고르기">${(b.colors || []).map((k) => `<button type="button" data-color aria-pressed="false" aria-label="${colorName(k)}" style="--c:${css(k)}"></button>`).join('')}<button type="button" class="wipe" data-wipe disabled><span class="u">지우기</span></button></div></div>`,
   list: drawList,
   logo(b, c) {
@@ -276,13 +318,14 @@ const TYPES = {
   },
   group: (b, c) => kids(b.children, c),
 };
+export { DOODLES, crayonOf, doodleSvg };
 export const TYPE_NAMES = Object.keys(TYPES);
 
 export function drawBlock(b, c) {
   const f = TYPES[b.type];
   if (!f) return '';
   const inner = f(b, c), a = b.anim || {}, s = b.sound || {};
-  const own = ['image', 'images', 'video', 'button', 'line', 'pad', 'list', 'menu'].includes(b.type);
+  const own = ['doodle', 'comments', 'image', 'images', 'video', 'button', 'line', 'pad', 'list', 'menu'].includes(b.type);
   const l = !own && has(b.line) ? b.line : null;
   const at = [`id="b-${esc(b.id)}"`, `class="b b-${b.type}${b.type === 'text' ? ` t-${esc(b.tag || 'p')}` : ''}${b.type === 'group' ? ` g-${b.dir === 'row' ? 'row' : 'col'}` : ''}${l ? ' boxed' : ''}"`];
   const st = [];
@@ -307,5 +350,7 @@ export function themeCss(t = {}, mediaUrl = (p) => p) {
   const set = (o = {}) => Object.entries(o).filter(([k, v]) => /^[a-z]+$/.test(k) && v).map(([k, v]) => `--${k}:${css(v)}`).join(';');
   const fam = (n, last) => `'${css(n).replace(/'/g, '')}','IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',${last}`;
   const f = t.fonts || {}, own = (t.customFonts || []).map((x) => `@font-face{font-family:'${css(x.name).replace(/'/g, '')}';src:url("${encodeURI(mediaUrl(x.src))}");font-display:swap}`).join('');
-  return `${own}:root{${set(t.crayons)};${f.loud ? `--loud:${fam(f.loud, 'sans-serif')};` : ''}${f.hand ? `--hand:${fam(f.hand, 'sans-serif')};` : ''}${num(t.size) ? `--base:${num(t.size)}px;` : ''}${num(t.max) ? `--max:${num(t.max)}px;` : ''}${t.leap?.color ? `--leap:${css(t.leap.color)}` : ''}}:root,[data-paper=white]{${set(t.white)}}html[data-paper=black],[data-paper=black]{${set(t.black)}}`;
+  const vars = (tone) => Object.entries(paperVars(t, tone)).map(([k, v]) => `--p-${k}:${v}`).join(';'), sheet = sheetOf(t), lined = sheet.kind !== 'none', scale = (num(t.size) || 17) / 17;
+  const paper = lined ? `html:root{--row:${sheet.gap}px}html body,.sec[data-paper=white],.sec[data-paper=black]{background-image:${sheet.margin ? 'var(--p-margin),' : ''}var(--p-sheet);background-repeat:${sheet.margin ? 'repeat-y,' : ''}repeat;background-position:${sheet.margin ? 'var(--rim) 0,' : ''}0 0}${sheet.wire ? `body::before{content:'';display:block;height:44px;background:var(--p-wire) 50% 0 repeat-x;clip-path:inset(0 0 2px)}` : ''}` : '';
+  return `${own}${paper}html:root{--k:${+scale.toFixed(3)};${set(t.crayons)};${f.loud ? `--loud:${fam(f.loud, 'sans-serif')};` : ''}${f.hand ? `--hand:${fam(f.hand, 'sans-serif')};` : ''}${num(t.size) ? `--base:${num(t.size)}px;` : ''}${num(t.max) ? `--max:${num(t.max)}px;` : ''}${t.leap?.color ? `--leap:${css(t.leap.color)}` : ''}}html:root,[data-paper=white]{${set(t.white)};${vars('white')}}html[data-paper=black],[data-paper=black]{${set(t.black)};${vars('black')}}`;
 }

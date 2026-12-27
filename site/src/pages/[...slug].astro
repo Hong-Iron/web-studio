@@ -1,7 +1,9 @@
 ---
 import Page from '../layouts/Page.astro';
-import { pages } from '../lib/site';
+import { pages, note } from '../lib/site';
+import { SHELVES } from '../note/page.js';
+// 공책일 때 첫 화면과 목록은 [...note].astro가 그립니다.
 export const getStaticPaths = () =>
-  pages.filter((p) => p.slug !== '404' && !p.draft).map((page) => ({ params: { slug: page.slug || undefined }, props: { page } }));
+  pages.filter((p) => p.slug !== '404' && !p.draft && !(note && ['', 'about', ...SHELVES].includes(p.slug))).map((page) => ({ params: { slug: page.slug || undefined }, props: { page } }));
 ---
 <Page page={Astro.props.page} />

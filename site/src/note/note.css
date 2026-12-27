@@ -1,0 +1,150 @@
+/* 넘기는 공책 */
+:root { --ink: #141414; --ease: cubic-bezier(0.2, 0.8, 0.2, 1); --tab: 122px; --wire: 54px; }
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; background: #d2d2d2; }
+body { font: 400 24px/1.35 var(--hand); color: var(--ink); word-break: keep-all; }
+ul, ol { list-style: none; padding: 0; } a { color: inherit; text-decoration: none; } img { display: block; width: 100%; height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; } b { font-weight: 400; } h1, h2 { font-weight: 400; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 4px; box-shadow: 0 0 0 4px #fff; }
+.leaf:focus, iframe:focus { outline: 0; box-shadow: none; }
+.hush { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 30; left: 16px; top: -80px; padding: 10px 18px; background: var(--ink); color: #fff; } .skip:focus { top: 16px; }
+
+.js body { position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; }
+.js #note { position: absolute; inset: 0 var(--tab) 0 0; overflow: hidden; background: #141414; box-shadow: 2px 0 #141414, 5px 0 #fff, 6.5px 0 #141414, 9.5px 0 #fff, 11px 0 #141414, 16px 0 10px -2px rgb(0 0 0 / 0.22); }
+.leaf { position: relative; min-height: 100vh; background: var(--margin, none) 74px 0 / 22px 900px repeat-y, var(--sheet, none) 0 14px, var(--bg); color: var(--ink); }
+.js .leaf { position: absolute; inset: 0; min-height: 0; visibility: hidden; contain: layout paint; }
+.js .leaf.on { visibility: visible; }
+.area { position: absolute; inset: var(--wire) 0 0; container-type: size; }
+html:not(.js) .area { position: relative; inset: auto; height: 100vh; }
+.wire { position: absolute; z-index: 4; inset: 0 0 auto; height: var(--wire); background-repeat: repeat-x; background-position: 50% 0; pointer-events: none; }
+.curl { position: absolute; z-index: 6; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.corner { position: absolute; z-index: 7; right: 0; bottom: 0; width: 104px; height: 104px; touch-action: none; }
+.corner[hidden] { display: none; } .corner:focus-visible { outline-offset: -8px; }
+
+/* 색인: 종이 끝에 붙인 포스트잇 플래그 */
+.tabs { --film: 24px; position: fixed; z-index: 8; top: 78px; right: 8px; width: calc(var(--tab) - 12px + var(--film)); display: grid; gap: 12px; pointer-events: none; }
+.tabs a { position: relative; height: 60px; display: grid; place-items: center; padding: 0 14px 3px var(--film); color: #141414; rotate: var(--r); translate: var(--s) 0; pointer-events: auto; transition: translate 0.3s var(--ease); filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.2)); }
+/* 펼치지 않은 장의 색인은 종이 뒤에 끼워져 있습니다. 종이 옆면을 그 위에 한 번 더 그립니다. */
+.tabs::before { content: ''; position: fixed; z-index: 1; inset: 0 calc(var(--tab) - 11px) 0 auto; width: 11px; background: linear-gradient(90deg, #141414 2px, #fff 2px 5px, #141414 5px 6.5px, #fff 6.5px 9.5px, #141414 9.5px); }
+.tabs a:not([aria-current]) { clip-path: inset(-8px -16px -16px calc(var(--film) - 4px - var(--s))); } .tabs [aria-current] { z-index: 2; }
+html:not(.js) .tabs::before { display: none; } html:not(.js) .tabs a { clip-path: none; }
+.tabs canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tabs span { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 24px; line-height: 1; white-space: nowrap; }
+.tabs a:hover { translate: calc(var(--s) + 3px) 0; } .tabs [aria-current] { color: #fff; padding-right: 3px; }
+.tabs :focus-visible { outline-offset: 2px; border-radius: 12px; }
+html:not(.js) .tabs { position: static; width: auto; display: flex; padding: 16px; background: #d9d9d9; } html:not(.js) .tabs a { padding: 0 18px; background: #fff; border: 3px solid #141414; border-radius: 4px 12px 12px 4px; }
+
+/* 첫 장 */
+.stage, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hi { position: absolute; left: 50%; top: calc(50% - min(1cqw, 1.724cqh) * 25.6); translate: -50% 0; rotate: -3deg; font-size: calc(min(1cqw, 1.724cqh) * 3); line-height: 1; white-space: nowrap; }
+.me { position: absolute; left: 0; top: 0; border-radius: 45%; touch-action: none; cursor: grab; }
+.how { position: absolute; left: 50%; bottom: calc(min(1cqw, 1.724cqh) * 1.8); translate: -50% 0; display: flex; gap: calc(min(1cqw, 1.724cqh) * 3.4); pointer-events: none; font-size: max(20px, calc(min(1cqw, 1.724cqh) * 1.75)); line-height: 1; text-align: center; }
+.how canvas { display: block; width: calc(min(1cqw, 1.724cqh) * 7.8); height: calc(min(1cqw, 1.724cqh) * 6); margin: 0 auto 2px; opacity: 0.72; }
+
+/* 이전 장으로 */
+.prev { position: absolute; z-index: 2; left: 92px; top: calc(var(--wire) + 8px); min-height: 44px; padding: 0 10px 2px 0; display: inline-flex; align-items: center; gap: 10px; font-size: 26px; line-height: 1; } .prev:hover { text-decoration: underline 2px; text-underline-offset: 6px; }
+.prev svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.3s var(--ease); } .prev:hover svg { translate: -4px 0; }
+
+/* 넓은 화면: 가로 100, 세로 58로 나눈 칸에 놓습니다. */
+.comp { --u: min(1cqw, calc((100cqh - 38px) / 58.6)); position: absolute; left: 50%; top: calc(50% + 17px); width: calc(100 * var(--u)); height: calc(58 * var(--u)); translate: -50% -50%; font-size: calc(1.75 * var(--u)); }
+.decor { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.head { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); }
+.head h2 { font: 400 calc(9.2 * var(--u))/0.86 var(--loud); } .head p { font-size: calc(2.2 * var(--u)); margin-top: calc(0.9 * var(--u)); }
+:is(.prints, .scraps) li { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }
+:is(.prints, .scraps) a { display: block; } :is(.prints, .scraps) img { aspect-ratio: var(--ar); object-fit: cover; }
+:is(.prints, .scraps) b { display: inline-block; margin-top: calc(0.7 * var(--u)); font-size: calc(2.1 * var(--u)); line-height: 1.1; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 0.35s var(--ease); }
+:is(.prints, .scraps) a:is(:hover, :focus-visible) b { background-size: 100% 2px; }
+:is(.prints, .scraps) small { display: inline-block; } .prints small { font-size: calc(1.6 * var(--u)); margin-left: calc(0.7 * var(--u)); color: color-mix(in srgb, currentColor 78%, transparent); }
+.print, .scrap { display: block; position: relative; rotate: var(--r); transition: rotate 0.45s var(--ease), scale 0.45s var(--ease); }
+a:is(:hover, :focus-visible) > :is(.print, .scrap) { rotate: 0deg; scale: 1.035; }
+/* 검은 앨범의 사진 모서리 */
+.print i { position: absolute; width: calc(2.3 * var(--u)); aspect-ratio: 1; background: var(--ink); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.print i:nth-of-type(1) { left: calc(-0.55 * var(--u)); top: calc(-0.55 * var(--u)); } .print i:nth-of-type(2) { right: calc(-0.55 * var(--u)); top: calc(-0.55 * var(--u)); rotate: 90deg; }
+.print i:nth-of-type(3) { right: calc(-0.55 * var(--u)); bottom: calc(-0.55 * var(--u)); rotate: 180deg; } .print i:nth-of-type(4) { left: calc(-0.55 * var(--u)); bottom: calc(-0.55 * var(--u)); rotate: 270deg; }
+/* 테이프로 붙인 종잇조각 */
+.scrap { padding: calc(0.75 * var(--u)); background: #fff; box-shadow: 0 1px 2px rgb(20 20 20 / 0.22), 0 6px 12px -4px rgb(20 20 20 / 0.24); }
+.scraps a { cursor: grab; } .scraps .held a { cursor: grabbing; } .scraps .held .scrap { scale: 1.06; rotate: 1deg; box-shadow: 0 2px 3px rgb(20 20 20 / 0.2), 0 22px 26px -10px rgb(20 20 20 / 0.34); } .held .tape { opacity: 0; }
+.tape { position: absolute; left: 50%; top: calc(-1.2 * var(--u)); width: calc(6.4 * var(--u)); height: calc(2.3 * var(--u)); translate: -50% 0; rotate: -4deg; background: rgb(196 196 196 / 0.88); clip-path: polygon(0 0, 2% 18%, 0 34%, 2% 52%, 0 70%, 2% 86%, 0 100%, 100% 100%, 98% 84%, 100% 66%, 98% 48%, 100% 30%, 98% 14%, 100% 0); transition: opacity 0.2s; }
+.t1 { background: rgb(20 20 20 / 0.86); rotate: 5deg; } .t2 { background: rgb(150 150 150 / 0.86); rotate: 2deg; left: 28%; } .t3 { rotate: -7deg; left: 70%; }
+
+em { font-style: normal; margin-left: 0.6em; opacity: 0.78; } .scraps small { font-size: calc(1.6 * var(--u)); } .scraps small em { margin-left: 0.5em; }
+.eg { position: absolute; z-index: 0; right: 5%; top: 6%; font-size: max(19px, calc(1.6 * var(--u))); line-height: 1; padding: 0.15em 0.4em 0.2em; background: #fff; }
+/* 만화: 칸을 나눈 지면 */
+.panel { position: absolute; background-color: #fff; }
+.p-title { left: 3%; top: 3%; width: 36.4%; height: 92.6%; background-color: #fff; container-type: inline-size; } .p-title h2 { position: absolute; inset: calc(100cqw / 37 * 0.5) 0 auto; font: 400 calc(100cqw / 37 * 24.5 / max(1, var(--len, 1)))/0.86 var(--loud); text-align: center; white-space: nowrap; letter-spacing: -0.03em; }
+/* 잡지 표지에 찍힌 글자. 표지 너비의 37분의 1이 한 칸입니다. */
+.mag { --m: calc(100cqw / 37); position: absolute; inset: 0; pointer-events: none; line-height: 1.05; }
+.m-top { position: absolute; inset: calc(1.3 * var(--m)) calc(2 * var(--m)) auto; display: flex; justify-content: space-between; font-size: calc(2.1 * var(--m)); }
+.m-vol { position: absolute; right: calc(100cqw / 37 * 2); bottom: calc(100cqw / 37 * 1.4); font: 400 calc(100cqw / 37 * 5)/1 var(--loud); white-space: nowrap; pointer-events: none; }
+.m-go { position: absolute; inset: 0; z-index: 2; } .m-go:focus-visible { outline-offset: -10px; }
+.p-title.bare h2 { top: 24%; }
+/* 어두운 종이로 바꾼 장에서는 검은 선으로 그린 그림을 뒤집습니다. */
+.dark :is(.stage, .how) canvas, .dark:not([data-shelf=comics]) .decor { filter: invert(1); }
+canvas.none { display: block; width: 100%; aspect-ratio: 4 / 3; background: #fff; }
+.p-book { background-image: radial-gradient(circle, rgb(20 20 20 / 0.17) 26%, transparent 29%); background-size: calc(1.15 * var(--u)) calc(1.15 * var(--u)); }
+.slim .say { max-width: 90%; }
+.p-at { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); } .p-at:is(:hover, :focus-within) { z-index: 3; }
+.over { z-index: 1; } .bk { z-index: 2; }
+.bk { position: absolute; left: 11%; top: calc(2.4 * var(--u)); height: calc(var(--bh) * var(--u)); aspect-ratio: 5 / 7; }
+.bk > a { position: absolute; inset: 0; border: calc(0.42 * var(--u)) solid #141414; border-radius: 3px calc(1.4 * var(--u)) calc(1.4 * var(--u)) 3px; background: #fff; overflow: hidden; transform-origin: 0 100%; transition: rotate 0.55s var(--ease), translate 0.55s var(--ease); }
+.lf { rotate: calc(var(--i) * 3.4deg); translate: calc(var(--i) * 0.5 * var(--u)) 0; } .lf img { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+.lf span { position: absolute; right: 0; bottom: 0; left: 0; padding: 0.35em 0.5em 0.4em; font-size: max(18px, calc(1.6 * var(--u))); line-height: 1; color: #fff; background: #141414; text-align: right; opacity: 0; transition: opacity 0.2s; }
+.bk:is(:hover, :focus-within, .open) .lf { rotate: calc(var(--i) * 15deg); translate: calc(var(--i) * 0.7 * var(--u)) 0; }
+.bk .lf:is(:hover, :focus-visible) { translate: calc(var(--i) * 0.7 * var(--u) + 1.4 * var(--u)) calc(-1 * var(--u)); } .bk .lf:is(:hover, :focus-visible) span { opacity: 1; }
+.bk .cv { z-index: 1; background: var(--c, #fff); box-shadow: inset calc(0.9 * var(--u)) 0 0 rgb(20 20 20 / 0.14); } .cv img { position: absolute; inset: 0; height: 100%; object-fit: cover; } .cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cv b { position: absolute; inset: 7% 0 auto; text-align: center; font: 400 calc(var(--bh) * 0.21 * var(--u))/1 var(--loud); }
+.bk:is(:hover, :focus-within) .cv { rotate: -2deg; }
+.say { position: absolute; z-index: 3; right: 4%; bottom: 7%; max-width: 44%; padding: 0.5em 0.9em 0.6em; font-size: max(20px, calc(2.1 * var(--u))); line-height: 1.15; background: #fff; border: calc(0.36 * var(--u)) solid #141414; border-radius: 48% 52% 50% 50% / 58% 54% 46% 42%; }
+
+/* 글 */
+.posts { position: absolute; left: calc(27 * var(--u)); right: calc(6 * var(--u)); top: calc(3.6 * var(--u)); }
+.posts a { display: grid; grid-template-columns: 1fr auto; gap: 0 calc(3 * var(--u)); align-items: center; min-height: calc(16.2 * var(--u)); position: relative; }
+.posts time { grid-column: 1; align-self: end; font-size: calc(1.7 * var(--u)); color: color-mix(in srgb, currentColor 78%, transparent); } .posts .t { grid-column: 1; align-self: start; }
+.posts .t b { display: inline; font: 400 calc(5.1 * var(--u))/1.05 var(--loud); background: linear-gradient(currentColor, currentColor) 0 96% / 0 3px no-repeat; transition: background-size 0.45s var(--ease); } .posts a:is(:hover, :focus-visible) .t b { background-size: 100% 3px; }
+.posts small { display: block; font-size: calc(2 * var(--u)); margin-top: calc(0.3 * var(--u)); }
+.clip { grid-column: 2; grid-row: 1 / 3; width: calc(17 * var(--u)); padding: calc(0.6 * var(--u)); background: #fff; rotate: var(--r); box-shadow: 0 1px 2px rgb(20 20 20 / 0.22), 0 6px 12px -4px rgb(20 20 20 / 0.24); transition: rotate 0.45s var(--ease), scale 0.45s var(--ease); } .clip img { aspect-ratio: 3 / 2; object-fit: cover; } .posts a:hover .clip { rotate: 0deg; scale: 1.05; }
+.end { position: absolute; left: calc(27 * var(--u)); bottom: calc(2 * var(--u)); display: flex; gap: calc(3 * var(--u)); font-size: max(21px, calc(2.1 * var(--u))); } .end a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline 2px; text-underline-offset: 6px; }
+
+/* 펼친 작품 */
+#item { --bg: #fff; } #item[hidden] { display: none; } #item .area { container-type: normal; } #item iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 0.25s; } #item iframe.in { opacity: 1; }
+
+/* 소개 쪽지 */
+#about { position: fixed; inset: 0; margin: auto; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 24px; background: none; overflow: auto; }
+#about[open] { display: grid; justify-items: center; align-items: center; } #about::backdrop { background: rgb(20 20 20 / 0.44); animation: fade 0.3s both; }
+.slip:focus { outline: 0; box-shadow: none; } .slip { position: relative; width: min(620px, 100%); margin-top: 170px; rotate: -1.4deg; animation: rise 0.7s var(--ease) both; filter: drop-shadow(0 18px 18px rgb(20 20 20 / 0.28)); }
+.slip-in { padding: 58px 56px 46px; font-size: 29px; line-height: 40px; background: repeating-linear-gradient(transparent 0 38px, #d6d6d6 38px 40px) 0 12px #fff; clip-path: polygon(0 10px, 4% 3px, 9% 11px, 15% 4px, 21% 12px, 28% 2px, 34% 10px, 41% 4px, 48% 12px, 55% 3px, 61% 9px, 68% 2px, 74% 11px, 81% 4px, 87% 12px, 93% 3px, 100% 9px, 100% 100%, 0 100%); }
+.slip-in h2 { font: 400 92px/80px var(--loud); margin-bottom: 22px; } .slip-in p { margin-bottom: 40px; } .slip-in .mail { margin-bottom: 0; } .mail a { text-decoration: underline 2px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+.shut { position: absolute; right: 26px; top: 26px; min-width: 64px; min-height: 48px; font-size: 27px; text-decoration: underline 2px; text-underline-offset: 6px; }
+.peek { position: absolute; z-index: 1; left: 50%; bottom: calc(100% - 50px); width: 380px; height: 236px; translate: -50% 0; pointer-events: none; }
+.bye .slip { animation: sink 0.26s ease-in both; } .bye::backdrop { opacity: 0; transition: opacity 0.26s; }
+@keyframes rise { from { translate: 0 90vh; rotate: 7deg; } } @keyframes sink { to { translate: 0 100vh; rotate: 5deg; } } @keyframes fade { from { opacity: 0; } }
+
+/* 휴대폰: 왼쪽을 묶고 오른쪽에서 왼쪽으로 넘깁니다. */
+@media (max-width: 899px) {
+  :root { --wire: 34px; --tab: calc(58px + env(safe-area-inset-bottom)); }
+  .js #note { inset: 0 0 var(--tab) 0; box-shadow: 0 2px #141414, 0 4px #fff, 0 5.5px #141414; } .area { inset: 0 0 0 var(--wire); }
+  .leaf { background-position: 40px 0, 0 14px, 0 0; }
+  .wire { inset: 0 auto 0 0; width: var(--wire); height: auto; background-repeat: repeat-y; background-position: 0 50%; }
+  .corner { width: 84px; height: 84px; }
+  .tabs { --film: 11px; inset: auto 6px calc(5px + env(safe-area-inset-bottom)) 6px; width: auto; display: flex; gap: 4px; }
+  .tabs a { flex: var(--f, 1); min-width: 0; height: 64px; padding: 11px 0 8px; rotate: none; translate: none; } .tabs a:hover { translate: none; } .tabs [aria-current] { padding: 11px 0 5px; }
+  .tabs::before { inset: auto 0 calc(var(--tab) - 5.5px); width: auto; height: 5.5px; background: linear-gradient(#141414 2px, #fff 2px 4px, #141414 4px); } .tabs a:not([aria-current]) { clip-path: inset(var(--film) -8px -8px); }
+  .tabs span { font-size: 21px; }
+  .leaf:not(#home):not(#item) .area { overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; } #home { touch-action: none; }
+  .hi { top: calc(50% - min(33.8cqh, 82cqw)); font-size: calc(min(1cqw, 0.5618cqh) * 7.4); }
+  .how { bottom: calc(min(1cqw, 0.5618cqh) * 5); gap: calc(min(1cqw, 0.5618cqh) * 5); font-size: max(20px, calc(min(1cqw, 0.5618cqh) * 5.4)); white-space: nowrap; } .how canvas { width: calc(min(1cqw, 0.5618cqh) * 21); height: calc(min(1cqw, 0.5618cqh) * 17); }
+  .prev { position: static; order: -1; font-size: 25px; } .leaf:has(.prev) { display: flex; flex-direction: column; } .leaf .prev { margin: 6px 0 0 calc(var(--wire) + 22px); align-self: flex-start; flex: none; } [data-shelf=writing] .prev { margin-left: calc(var(--wire) + 36px); } .leaf:has(.prev) .area { position: relative; inset: auto; margin-left: var(--wire); flex: 1; min-height: 0; }
+  .comp { --u: min(1cqw, 6.5px); position: relative; left: 0; top: 0; width: 100%; height: auto; translate: none; padding: 14px 22px 96px 24px; font-size: 22px; }
+  .head { position: static; } .head h2 { font-size: 78px; } .head p { font-size: 26px; margin-top: 8px; }
+  .prints, .scraps { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 24px; margin-top: 34px; align-items: start; } :is(.prints, .scraps) li { position: static; width: auto; } :is(.prints, .scraps) li:nth-child(2) { margin-top: 38px; } :is(.prints, .scraps) li:nth-child(5n + 3) { grid-column: 1 / -1; width: 78%; } .prints li:nth-child(5n + 3) { justify-self: end; }
+  :is(.prints, .scraps) b { font-size: 25px; margin-top: 10px; } .prints small { display: block; font-size: 20px; margin: 0; } .scraps small { font-size: 20px; } .print i { width: 20px; left: auto; } .print i:nth-of-type(1), .print i:nth-of-type(4) { left: -5px !important; } .print i { margin: 0; } .scrap { padding: 7px; } .tape { width: 66px; height: 22px; top: -11px; }
+  .strip { padding: 10px 18px 96px 18px; display: grid; gap: 18px; } .strip .panel { position: relative; inset: auto; width: auto; height: auto; } .strip .p-title { aspect-ratio: 36.4 / 53.7; margin-bottom: 8px; } .strip { grid-template-columns: 1fr 1fr; } .strip > :not(.half, .decor) { grid-column: span 2; } .strip .p-book { height: 300px; background-size: 9px 9px; } .bk { left: 7%; top: 9%; height: 76%; } .strip .p-run { height: 170px; } .n2 .p-book2 { order: 3; } .n2 .p-run { order: 2; }
+  .strip .half { height: 234px; } .half .bk { height: 60%; } .half .cv b { font-size: 31px; } .half .bk:is(.open, :hover, :focus-within) .lf { rotate: calc(var(--i) * 5deg); translate: calc(var(--i) * 2px) 0; } .half .say { max-width: 88%; font-size: 20px; right: 7px; bottom: 7px; } .half .eg { right: 3%; top: 3%; padding: 0.1em 0.2em; }
+  .bk > a { border-width: 3px; border-radius: 3px 11px 11px 3px; } .cv b { font-size: 40px; } .bk:is(.open, :hover, :focus-within) .lf { rotate: calc(var(--i) * 11deg); } .say { right: 10px; bottom: 10px; border-width: 3px; font-size: 22px; max-width: 62%; }
+  .posts { position: static; margin-top: 18px; } .posts a { min-height: 168px; gap: 0 18px; } .posts .t b { font-size: 41px; } .posts time { font-size: 21px; } .posts small { font-size: 23px; margin-top: 4px; } .clip { width: 104px; padding: 5px; } .end { position: static; margin-top: 30px; gap: 28px; font-size: 25px; } [data-shelf=writing] .comp { padding-left: 38px; }
+  #about { padding: 14px; } .slip { margin-top: 140px; } .slip-in { padding: 46px 28px 40px; font-size: 27px; } .slip-in h2 { font-size: 76px; } .peek { width: 300px; height: 186px; bottom: calc(100% - 40px); } .shut { right: 14px; top: 20px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { :root { --tab: 104px; } .tabs span { font-size: 21px; } .tabs a { padding-right: 12px; } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { transition: none !important; animation: none !important; } }
+.lost { min-height: 100vh; display: grid; place-content: center; text-align: center; background: #fff; } .lost h1 { font: 400 72px/1 var(--loud); } .lost a { text-decoration: underline 2px; text-underline-offset: 6px; font-size: 30px; }

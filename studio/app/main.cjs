@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, protocol, net, shell, safeStorage, Menu, dialog, session } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, shell, safeStorage, Menu, dialog, session, clipboard } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -37,7 +37,7 @@ const state = {
 const status = () => ({ ...state.get(), loggedIn: !!state.token(), device: gh.hasDevice, records: state.get().domain ? gh.records() : null, folder: store.root });
 const say = (step, text, part) => win && !win.isDestroyed() && win.webContents.send('say', { step, text, part });
 const openWeb = (u) => { if (/^(https:\/\/|mailto:)/.test(u) || (dev && /^http:\/\/localhost/.test(u))) return env.ZEROIN_NO_OPEN ? say('opened', u) : shell.openExternal(u); };
-const once = async (fn) => { if (busy) throw new Error('앞에서 하던 일이 아직 끝나지 않았습니다.'); busy = true; try { return await fn(); } finally { busy = false; } };
+const once = async (fn) => { if (busy) throw new Error('이전 작업이 아직 끝나지 않았습니다.'); busy = true; try { return await fn(); } finally { busy = false; } };
 
 function handlers() {
   const on = (name, fn) => ipcMain.handle(name, async (e, ...a) => {
@@ -67,6 +67,14 @@ function handlers() {
   on('checkDomain', () => gh.checkDomain());
   on('open', (what) => openWeb(what === 'token' ? gh.newTokenUrl : what === 'signup' ? 'https://github.com/signup' : what === 'site' ? state.get().url : String(what)));
   on('update', () => updates.next());
+  on('copy', (t) => clipboard.writeText(String(t).slice(0, 100000)));
+  /** 댓글 스크립트가 제대로 배포되었는지 한 번 물어봅니다. */
+  on('checkTalk', async (u) => {
+    if (!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/exec$/.test(u)) throw new Error('웹 앱 주소가 아닙니다.');
+    const r = await net.fetch(`${env.ZEROIN_TALK || u}?post=check`, { credentials: 'omit', signal: AbortSignal.timeout(20000) }).catch(() => { throw new Error('주소에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
+    const d = await r.json().catch(() => null);
+    if (d?.app !== 'web-studio-comments') throw new Error("댓글 스크립트가 응답하지 않습니다. 붙여넣은 내용을 저장했는지와 액세스 권한이 '모든 사용자'인지 확인하고 새로 배포해 주세요.");
+  });
   on('openFolder', () => shell.openPath(store.root));
   on('guide', () => (env.ZEROIN_NO_OPEN ? say('opened', guideFile) : shell.openPath(guideFile)));
 }

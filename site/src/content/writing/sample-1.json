@@ -3,7 +3,7 @@
   "date": "2026-12-23",
   "summary": "빈 종이 앞에서 손이 굳는 이유",
   "role": "",
-  "cover": "",
+  "cover": "sample-field.webp",
   "sample": true,
   "draft": false,
   "sections": [
@@ -24,12 +24,12 @@
           "id": "a057",
           "type": "title",
           "s": {
-            "size": 60,
+            "size": 84,
             "span": 12,
             "col": 7
           },
           "m": {
-            "size": 36
+            "size": 56
           }
         },
         {
@@ -90,7 +90,7 @@
           "id": "a05d",
           "type": "text",
           "tag": "p",
-          "html": "<p>이 글은 예시입니다. 관리 프로그램에서 지우고 첫 글을 적어 주세요.</p>",
+          "html": "<p>이 글은 예시입니다. Web Studio에서 지우고 첫 글을 적어 주세요.</p>",
           "s": {
             "mt": 24,
             "col": 7,
@@ -98,10 +98,22 @@
           }
         },
         {
+          "id": "a05ec",
+          "type": "comments",
+          "s": {
+            "mt": 104,
+            "col": 7,
+            "span": 12
+          },
+          "m": {
+            "mt": 72
+          }
+        },
+        {
           "id": "a05e",
           "type": "turn",
           "s": {
-            "mt": 120,
+            "mt": 88,
             "span": 12,
             "col": 7
           },

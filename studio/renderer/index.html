@@ -15,7 +15,7 @@
         </div>
         <button data-do="undo" title="되돌리기 (⌘Z)" disabled>되돌리기</button>
         <button data-do="redo" title="다시 하기 (⇧⌘Z)" disabled>다시 하기</button>
-        <button data-do="try" aria-pressed="false" title="움직임, 소리, 링크를 실제처럼 써 봅니다">실제처럼 보기</button>
+        <button data-do="try" aria-pressed="false" title="애니메이션, 소리, 링크를 미리 확인합니다">미리 보기</button>
       </div>
       <button data-do="update" class="new" hidden></button>
       <span id="saved" role="status">저장됨</span>
@@ -23,11 +23,11 @@
     </header>
     <aside id="left">
       <nav class="tabs" role="tablist">
-        <button role="tab" data-tab="pages" aria-selected="true">페이지</button><button role="tab" data-tab="blocks" aria-selected="false">블록</button><button role="tab" data-tab="design" aria-selected="false">전체</button>
+        <button role="tab" data-tab="pages" aria-selected="true">페이지</button><button role="tab" data-tab="blocks" aria-selected="false">블록</button><button role="tab" data-tab="design" aria-selected="false">전체 설정</button>
       </nav>
       <div id="panel"></div>
     </aside>
-    <main id="stage"><div id="fit"><iframe id="canvas" src="preview.html" title="사이트 화면"></iframe></div></main>
+    <main id="stage"><div id="fit"><iframe id="canvas" src="preview.html" title="사이트 화면"></iframe><iframe id="book" title="공책 화면" hidden></iframe></div></main>
     <aside id="right"><div id="inspector"></div></aside>
     <dialog id="dialog"></dialog>
     <div id="toast" role="alert" hidden></div>

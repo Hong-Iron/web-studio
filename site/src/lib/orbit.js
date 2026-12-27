@@ -221,7 +221,7 @@ function mount(root) {
     d.setAttribute('aria-labelledby', title.id);
     text.append(title, ...[li.querySelector('.about')?.cloneNode(true)].filter(Boolean), ...[...li.querySelectorAll('.more .words > *')].map((x) => x.cloneNode(true)));
     if (pics.length > 1) text.append(el('div', 'open-thumbs', ...pics.map((s, i) => { const t = copy(s), b = el('button', filmOf(s) ? 'is-film' : '', t); t.sizes = '80px'; t.alt = ''; b.type = 'button'; b.setAttribute('aria-label', `${filmOf(s) ? '영상' : '그림'} ${i + 1}`); b.setAttribute('aria-pressed', String(!i)); b.addEventListener('click', () => { img.srcset = s.srcset; img.src = s.src; img.width = s.width; img.height = s.height; load(s); [...b.parentNode.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }); return b; })));
-    const full = el('a', 'open-more', el('span', 'u', '작업 페이지로 가기')); full.href = li.querySelector('a').href; text.append(full);
+    const full = el('a', 'open-more', el('span', 'u', '작품 페이지로 가기')); full.href = li.querySelector('a').href; text.append(full);
     d.append(fig, text, close);
     document.body.append(d);
     // 영상이 있으면 그림 위에 재생 단추를 놓고, 누르면 그 자리에서 바로 틉니다.

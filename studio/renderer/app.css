@@ -44,7 +44,8 @@ button.bad { color: var(--bad); }
 .adds button { padding: 8px 4px; font-size: 13px; }
 #stage { position: relative; overflow: hidden; display: grid; justify-items: center; padding: 16px; }
 #fit { position: relative; overflow: hidden; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / 0.14); }
-#canvas { border: 0; display: block; transform-origin: 0 0; background: #fff; }
+#canvas, #book { border: 0; display: block; transform-origin: 0 0; background: #fff; }
+#fit iframe[hidden] { display: none; }
 #inspector { padding: 12px 16px 48px; }
 .who { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; padding: 4px 0 12px; }
 .who strong { flex: 1; font-size: 16px; }
@@ -112,3 +113,11 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); f
 .blots button { padding: 6px; min-height: 0; aspect-ratio: 1; background: none; }
 .blots button[aria-pressed='true'], .blots button[aria-pressed='true']:hover:not(:disabled) { background: none; color: var(--ink); outline: 2px solid var(--hit); outline-offset: -2px; }
 .blots svg { width: 100%; height: 100%; }
+/* 낙서 고르기가 왼쪽 좁은 칸에서도 넘치지 않게 합니다. */
+.fields { grid-template-columns: minmax(0, 1fr); }
+.fields .f, .fields .stack { min-width: 0; }
+.blots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.talk-how ol { margin: 0; padding-left: 22px; display: grid; gap: 10px; line-height: 1.6; }
+.talk-how li button { min-height: 30px; margin-left: 4px; }
+.own-pic { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.thumb { overflow-wrap: anywhere; min-width: 0; }

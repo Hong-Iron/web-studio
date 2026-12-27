@@ -18,62 +18,16 @@
       },
       "children": [
         {
-          "id": "a00w",
-          "type": "blot",
-          "kind": "wash",
-          "seed": 61,
-          "rough": 45,
-          "drops": 6,
-          "move": 30,
-          "react": "push",
-          "m": {
-            "free": true,
-            "x": 58,
-            "y": -1.5,
-            "w": 170
-          },
-          "s": {
-            "free": true,
-            "x": 74,
-            "y": -6,
-            "w": 340,
-            "z": -1
-          }
-        },
-        {
-          "id": "a00x",
-          "type": "blot",
-          "kind": "ring",
-          "seed": 33,
-          "rough": 12,
-          "drops": 2,
-          "move": 30,
-          "react": "push",
-          "m": {
-            "free": true,
-            "x": -16,
-            "y": 40,
-            "w": 140
-          },
-          "s": {
-            "free": true,
-            "x": 46,
-            "y": 41,
-            "w": 240,
-            "z": -1
-          }
-        },
-        {
           "id": "a00y",
           "type": "text",
           "tag": "h1",
           "html": "낙서장",
           "s": {
-            "size": 76,
+            "size": 112,
             "span": 16
           },
           "m": {
-            "size": 42
+            "size": 68
           }
         },
         {
@@ -87,7 +41,12 @@
           },
           "m": {
             "mt": 44
-          }
+          },
+          "line": {
+            "type": "pen",
+            "width": 2.8
+          },
+          "dense": true
         }
       ]
     }

@@ -1,6 +1,7 @@
-import { S, onChange, doc, find, edit, commit, flush, canUndo, canRedo, goUndo, goRedo, measure } from './state.js';
+import { S, onBook, onChange, doc, find, edit, commit, flush, canUndo, canRedo, goUndo, goRedo, measure } from './state.js';
 import { h, toast } from './ui.js';
 import * as C from './canvas.js';
+import * as N from './note.js';
 import * as I from './inspector.js';
 import * as P from './panels.js';
 import * as G from './publish.js';
@@ -22,7 +23,7 @@ async function go(key) {
   C.stopWriting();
   commit();
   S.key = key; S.sel = null;
-  if (S.trying) await C.setTry(true); else C.draw();
+  if (S.trying) await C.setTry(true); else await C.draw();
   C.toTop();
   P.showTab(); I.show(); head();
 }
@@ -44,11 +45,11 @@ async function act(what) {
 }
 /** 새 버전 소식. 알림을 놓쳐도 위쪽 단추가 남아 있습니다. */
 function news(m) {
-  if (m.state === 'none') return toast(`지금 쓰는 ${m.version} 버전이 가장 새것입니다.`);
-  if (m.state === 'error') return toast('업데이트를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.');
+  if (m.state === 'none') return toast(`현재 ${m.version} 버전이 최신입니다.`);
+  if (m.state === 'error') return toast('업데이트를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.');
   const b = $('[data-do=update]');
   b.hidden = false; b.disabled = m.state === 'loading';
-  b.textContent = { new: m.install ? `새 버전 ${m.version} 받기` : `새 버전 ${m.version} 보기`, loading: `내려받는 중 ${m.percent}%`, ready: '다시 켜서 설치하기' }[m.state];
+  b.textContent = { new: m.install ? `새 버전 ${m.version} 받기` : `새 버전 ${m.version} 보기`, loading: `다운로드 중 ${m.percent}%`, ready: '재시작 후 설치하기' }[m.state];
   if (m.go) act('update');
 }
 P.setHooks({ go, act });
@@ -91,7 +92,7 @@ function keys(e) {
   if (typing) return;
   const cmd = e.metaKey || e.ctrlKey, by = e.shiftKey ? 5 : 0.5, moves = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, -by], ArrowDown: [0, by] };
   if (cmd && e.key.toLowerCase() === 'd') { e.preventDefault(); C.copySel(); }
-  else if (cmd && e.key.toLowerCase() === 'c' && S.sel) clip = JSON.stringify(find(S.sel).b);
+  else if (cmd && e.key.toLowerCase() === 'c' && S.sel && find(S.sel)) clip = JSON.stringify(find(S.sel).b);
   else if (cmd && e.key.toLowerCase() === 'v' && clip) { e.preventDefault(); C.insert(C.cloneOf(JSON.parse(clip))); }
   else if (['Delete', 'Backspace'].includes(e.key)) { e.preventDefault(); C.removeSel(); }
   else if (e.key === 'Enter' && S.sel && !e.target.closest?.('button')) { e.preventDefault(); C.write(S.sel); }
@@ -107,8 +108,8 @@ try {
   [S.status] = await Promise.all([api.status(), load()]);
   await C.boot({
     pick: () => { I.show(); P.showTab(P.currentTab()); if (S.sel) $(`#panel [data-id="${S.sel}"]`)?.scrollIntoView({ block: 'nearest' }); },
-    open: (u) => { const p = u.split('#')[0].replace(/^\/|\/$/g, ''), [a, b] = p.split('/'), k = b ? `item/${a}/${b}` : `page/${a || 'home'}`; if (S.docs[k]) go(k); },
-    ready: () => C.frameDoc().addEventListener('keydown', keys),
+    keys: (e) => keys(e),
+    open: async (u) => { const leaf = u.split('#')[1]; if (/^\/?#/.test(u) && leaf) { const k = `page/${leaf.replace(/-\d+$/, '')}`; if (S.docs[k]) { await go(k); if (onBook()) N.show(leaf); } return; } const p = u.split('#')[0].replace(/^\/|\/$/g, ''), [a, b] = p.split('/'), k = b ? `item/${a}/${b}` : `page/${a || 'home'}`; if (S.docs[k]) go(k); },
   });
   await go('page/home');
   document.body.dataset.ready = '1';

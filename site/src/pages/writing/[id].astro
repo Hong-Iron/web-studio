@@ -4,4 +4,4 @@ import { items } from '../../lib/site';
 export const getStaticPaths = () => items('writing').map((item) => ({ params: { id: item.id }, props: { item } }));
 const { item } = Astro.props;
 ---
-<Page item={item} page={{ title: item.title, description: item.summary, paper: item.paper || 'white', sound: item.sound, sections: item.sections }} />
+<Page item={item} page={{ title: item.title, description: item.summary, paper: item.paper || 'white', sound: item.sound, float: item.float, sections: item.sections }} />

@@ -33,7 +33,7 @@ export function dialog(build) {
     d.showModal();
   });
 }
-export const confirmBox = (title, text, yes, bad = false) => dialog((close) => h('div', { class: 'body' }, h('h1', {}, title), h('p', {}, text), h('div', { class: 'end' }, h('button', { onclick: () => close(false) }, '그만두기'), h('button', { class: bad ? 'bad' : 'main', onclick: () => close(true) }, yes))));
+export const confirmBox = (title, text, yes, bad = false) => dialog((close) => h('div', { class: 'body' }, h('h1', {}, title), h('p', {}, text), h('div', { class: 'end' }, h('button', { onclick: () => close(false) }, '취소'), h('button', { class: bad ? 'bad' : 'main', onclick: () => close(true) }, yes))));
 
 /** 큰 그림은 2400px로 줄여서 넣습니다. 움직이는 GIF와 SVG는 그대로 둡니다. */
 export async function shrink(file) {

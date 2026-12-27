@@ -9,27 +9,45 @@
       "type": "section",
       "paper": "",
       "s": {
-        "pt": 0,
-        "pb": 0
+        "pt": 80,
+        "pb": 160
       },
       "m": {
-        "pt": 0,
-        "pb": 0
+        "pt": 48,
+        "pb": 115
       },
       "children": [
+        {
+          "id": "a00q1",
+          "type": "text",
+          "tag": "h1",
+          "html": "포트폴리오",
+          "s": {
+            "size": 112,
+            "span": 16
+          },
+          "m": {
+            "size": 68
+          }
+        },
         {
           "id": "a00r",
           "type": "list",
           "collection": "portfolio",
-          "layout": "orbit",
-          "title": "포트폴리오",
-          "cards": 46,
-          "tilt": 58,
-          "radius": 100,
-          "intro": true
+          "layout": "scatter",
+          "line": {
+            "type": "pen",
+            "width": 2.8
+          },
+          "s": {
+            "mt": 56,
+            "span": 24
+          },
+          "m": {
+            "mt": 40
+          }
         }
-      ],
-      "wide": true
+      ]
     },
     {
       "id": "a00v",
@@ -48,13 +66,13 @@
           "id": "a00t",
           "type": "text",
           "tag": "h2",
-          "html": "작업을 맡기고 싶다면",
+          "html": "작업 문의",
           "s": {
-            "size": 44,
+            "size": 64,
             "span": 14
           },
           "m": {
-            "size": 30
+            "size": 46
           }
         },
         {

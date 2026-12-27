@@ -198,9 +198,16 @@ async function travel(u, { push = true, pop = false, plain = false, at = null, i
   const { on, picture, ring: rings, pace } = taste();
   ring.pace = pace;
   try {
+    const full = async () => /&quot;mode&quot;:&quot;walk&quot;/.test(await text);
+    // 목록에 펼쳐 볼 고리가 없으면 누른 작품의 페이지로 곧장 갑니다.
+    if (!pop && u.hash && ring.to && to === path(ring.to) && !(await full())) {
+      if (gone()) return;
+      const a = new DOMParser().parseFromString(await text, 'text/html').querySelector(`main a[href*="/${CSS.escape(decodeURIComponent(u.hash.slice(1)))}/"]`);
+      if (a) return await travel(new URL(a.getAttribute('href'), u), { push, plain, at });
+    }
     if (plain || !on || still.matches) return await change();
     // 고리로 화면을 채우거나, 고리를 멀리 펼친 다음 넘어갑니다.
-    const go = !rings ? null : ring.to && to === path(ring.to) ? ring.out : home ? ring.close : null, note = go && await go(u);
+    const go = !rings ? null : ring.to && to === path(ring.to) ? (await full()) && ring.out : home ? ring.close : null, note = go && await go(u);
     if (gone()) return;
     if (note) {
       const t = await text; if (gone()) return;

@@ -1,0 +1,20 @@
+.editing a, .editing button { cursor: default; }
+.editing .corner { cursor: pointer; }
+.editing :is(.prints, .scraps) a, .editing .cover, .editing [data-part] { cursor: default; }
+.editing *, .editing ::before, .editing ::after, .editing ::backdrop { transition: none !important; animation: none !important; }
+.editing a:is(:hover, :focus-visible) > :is(.print, .scrap) { rotate: var(--r); scale: none; }
+.editing .bk a { pointer-events: none; }
+.editing .m-go { display: none; }
+.editing .me { touch-action: auto; }
+.editing #about .shut { cursor: pointer; }
+.editing .tabs .off { opacity: 0.45; }
+.editing [data-set]:empty::before { content: '두 번 눌러 입력'; opacity: 0.4; }
+.empty { position: absolute; left: 50%; top: 46%; translate: -50% 0; font-size: 28px; padding: 12px 20px; background: #fff; color: #141414; border: 3px dashed #8a8a8a; z-index: 5; }
+[contenteditable='true'], [contenteditable='plaintext-only'] { outline: 2px solid #1769ff !important; outline-offset: 4px; cursor: text !important; min-width: 1ch; -webkit-user-modify: read-write; pointer-events: auto; }
+.tabs [contenteditable] { overflow: visible; }
+.hi, .editing .how, .editing .how span { pointer-events: auto; }
+#hover-box, #pick-box { position: fixed; z-index: 9998; pointer-events: none; border: calc(2px / var(--zoom, 1)) solid #1769ff; }
+#hover-box { opacity: 0.45; }
+#pick-box b { position: absolute; left: calc(-2px / var(--zoom, 1)); bottom: 100%; padding: calc(2px / var(--zoom, 1)) calc(8px / var(--zoom, 1)); background: #1769ff; color: #fff; font: 600 calc(12px / var(--zoom, 1)) / 1.5 system-ui; white-space: nowrap; }
+#pick-box i { position: absolute; right: calc(-7px / var(--zoom, 1)); top: 50%; width: calc(12px / var(--zoom, 1)); height: calc(28px / var(--zoom, 1)); margin-top: calc(-14px / var(--zoom, 1)); background: #fff; border: calc(2px / var(--zoom, 1)) solid #1769ff; border-radius: calc(6px / var(--zoom, 1)); pointer-events: auto; cursor: ew-resize; }
+.editing.dragging, .editing.dragging * { cursor: grabbing !important; user-select: none; }

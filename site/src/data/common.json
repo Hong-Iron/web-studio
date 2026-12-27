@@ -3,16 +3,37 @@
   "description": "그림과 디자인, 만화, 글을 모아 두는 Zeroin의 사이트입니다.",
   "email": "suzhak23479@gmail.com",
   "lang": "ko",
+  "design": "note",
+  "note": {
+    "hi": "안녕하세요, 저는",
+    "word": "ZEROIN",
+    "about": "<p>그림과 디자인을 하고, 만화를 그리고, 글을 씁니다.</p><p>의뢰받은 작업은 검은 종이에, 혼자 좋아서 그린 것은 흰 종이에 둡니다. 두 가지는 섞지 않습니다.</p>"
+  },
   "theme": {
-    "size": 17,
+    "size": 27,
     "max": 1560,
     "fonts": {
-      "loud": "IBM Plex Sans KR",
-      "hand": "IBM Plex Sans KR"
+      "loud": "East Sea Dokdo",
+      "hand": "Nanum Pen Script"
     },
     "customFonts": [],
     "spill": {
       "on": true,
+      "kind": "doodle",
+      "kinds": [
+        "star",
+        "heart",
+        "sun",
+        "moon",
+        "cloud",
+        "flower",
+        "bolt",
+        "smile",
+        "spiral",
+        "note",
+        "drop",
+        "fish"
+      ],
       "colors": [
         "#141414",
         "#dcdcdc",
@@ -28,14 +49,52 @@
     "white": {
       "paper": "#ffffff",
       "ink": "#141414",
-      "soft": "#646464",
-      "ghost": "#dcdcdc"
+      "soft": "#5a5a5a",
+      "ghost": "#dcdcdc",
+      "rule": "#c3d8ec",
+      "edge": "#efa8a0"
     },
     "black": {
-      "paper": "#0c0c0c",
+      "paper": "#121417",
       "ink": "#ffffff",
-      "soft": "#a6a6a6",
-      "ghost": "#333333"
+      "soft": "#b4b4b4",
+      "ghost": "#333333",
+      "rule": "#2b3440",
+      "edge": "#7c3d38"
+    },
+    "sheet": {
+      "kind": "lines",
+      "gap": 40,
+      "rough": 45,
+      "margin": true,
+      "wire": true
+    },
+    "float": {
+      "on": true,
+      "count": 10,
+      "size": 92,
+      "speed": 100,
+      "react": "push",
+      "kinds": [
+        "star",
+        "heart",
+        "sun",
+        "flower",
+        "cloud",
+        "moon",
+        "smile",
+        "note",
+        "fish"
+      ],
+      "pics": [
+        {
+          "src": "character.webp",
+          "face": "character-face.webp"
+        }
+      ]
+    },
+    "leap": {
+      "picture": false
     }
   },
   "header": [
@@ -101,8 +160,8 @@
           "id": "a003",
           "type": "line",
           "line": {
-            "type": "plain",
-            "width": 1
+            "type": "pen",
+            "width": 2.6
           },
           "s": {
             "col": 1,
@@ -131,8 +190,8 @@
           "id": "a005",
           "type": "line",
           "line": {
-            "type": "plain",
-            "width": 1
+            "type": "pen",
+            "width": 2.6
           },
           "s": {
             "col": 1,
@@ -161,5 +220,8 @@
         }
       ]
     }
-  ]
+  ],
+  "comments": {
+    "url": ""
+  }
 }

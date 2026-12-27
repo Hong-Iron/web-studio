@@ -18,52 +18,24 @@
       },
       "children": [
         {
-          "id": "a01b",
-          "type": "blot",
-          "kind": "ink",
-          "seed": 23,
-          "rough": 42,
-          "drops": 7,
-          "move": 30,
-          "react": "push",
-          "vary": true,
-          "eyes": true,
+          "id": "d006",
+          "type": "doodle",
+          "shape": "image",
+          "src": "character.webp",
+          "face": "character-face.webp",
+          "seed": 18,
           "s": {
             "free": true,
-            "x": 68,
-            "y": 2,
-            "w": 320,
             "z": -1,
-            "color": "var(--ink)"
+            "x": 62,
+            "y": 10,
+            "w": 420
           },
           "m": {
             "free": true,
-            "x": 64,
-            "y": -3,
-            "w": 104
-          }
-        },
-        {
-          "id": "a01c",
-          "type": "blot",
-          "kind": "wash",
-          "seed": 50,
-          "rough": 45,
-          "drops": 6,
-          "move": 30,
-          "react": "push",
-          "m": {
-            "free": true,
-            "x": -10,
-            "y": 70,
-            "w": 180
-          },
-          "s": {
-            "free": true,
-            "x": 50,
-            "y": 46,
-            "w": 300,
-            "z": -1
+            "x": 48,
+            "y": 62,
+            "w": 170
           }
         },
         {
@@ -72,11 +44,11 @@
           "tag": "h1",
           "html": "Zeroin",
           "s": {
-            "size": 76,
+            "size": 112,
             "span": 16
           },
           "m": {
-            "size": 42
+            "size": 68
           }
         },
         {
@@ -87,10 +59,10 @@
           "s": {
             "mt": 48,
             "span": 11,
-            "size": 20
+            "size": 29
           },
           "m": {
-            "size": 18
+            "size": 26
           }
         },
         {

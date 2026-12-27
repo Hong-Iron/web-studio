@@ -31,7 +31,7 @@ if (b) {
     const b1 = page.locator('[data-do=update]'), was = version();
     await b1.filter({ hasText: '99.0.0 받기' }).waitFor({ timeout: 30000 }); ok('새 버전을 알려 줌', true);
     await page.screenshot({ path: 'studio/dist/web-studio-windows-update.png' });
-    await b1.click(); await b1.filter({ hasText: '다시 켜서 설치하기' }).waitFor({ timeout: 180000 }); ok('새 버전을 내려받음', true);
+    await b1.click(); await b1.filter({ hasText: '재시작 후 설치하기' }).waitFor({ timeout: 180000 }); ok('새 버전을 내려받음', true);
     await b1.click().catch(() => {});
     let now = was; for (let i = 0; i < 120 && !now.startsWith('99.'); i++) { await wait(1000); try { now = version(); } catch {} }
     ok('새 버전으로 바뀜', now.startsWith('99.'), `${was} -> ${now}`);

@@ -1,0 +1,89 @@
+{
+ "src/content/comics/sample-a.json": [
+  "02b6c79652da921d52e640f9"
+ ],
+ "src/content/comics/sample-b.json": [
+  "06450606b93c770c9c4c6714"
+ ],
+ "src/content/portfolio/sample-coffee.json": [
+  "97877810989697e64dff801f"
+ ],
+ "src/content/portfolio/sample-film.json": [
+  "2a5c367206d11e5493c6c030"
+ ],
+ "src/content/portfolio/sample-paper.json": [
+  "c5c21daf625f78a116ffaa77"
+ ],
+ "src/content/portfolio/sample-plants.json": [
+  "179b2573ea320d032220186f"
+ ],
+ "src/content/portfolio/sample-rain.json": [
+  "6c1b2b1b98a5cd2e1efbd480"
+ ],
+ "src/content/portfolio/sample-record.json": [
+  "893db5057bc715852416051e"
+ ],
+ "src/content/portfolio/sample-type.json": [
+  "23017e5f17e8eaa12b568a5f"
+ ],
+ "src/content/portfolio/sample-wrap.json": [
+  "b6f9e14965f711e73da1c529"
+ ],
+ "src/content/sketchbook/sample-crowd.json": [
+  "64b9b330cd4c39656538ed86"
+ ],
+ "src/content/sketchbook/sample-cut.json": [
+  "6d4ff909b3431452fee2bfc7"
+ ],
+ "src/content/sketchbook/sample-field.json": [
+  "3c6e1a6ee1adf4ae168ca2df"
+ ],
+ "src/content/sketchbook/sample-hills.json": [
+  "656bee6bab164e040f2eee47"
+ ],
+ "src/content/sketchbook/sample-loop.json": [
+  "4a8aebac82d26b857d6ab8cb"
+ ],
+ "src/content/sketchbook/sample-moon.json": [
+  "dd4fe5946f71d2e8d150f468"
+ ],
+ "src/content/sketchbook/sample-pot.json": [
+  "8f660f62c61cc1d43078a60f"
+ ],
+ "src/content/sketchbook/sample-sea.json": [
+  "3e4b2a454b790c04f94adb72"
+ ],
+ "src/content/writing/sample-1.json": [
+  "63b6220cfa69473082209aa9"
+ ],
+ "src/content/writing/sample-2.json": [
+  "80604cece021b02686f3d72d"
+ ],
+ "src/content/writing/sample-3.json": [
+  "ca2e1abfd407791ec9b15cb7"
+ ],
+ "src/data/common.json": [
+  "cd4acdaf860dbbd2878f871d"
+ ],
+ "src/data/pages/404.json": [
+  "f6d68b9791e857fbce609273"
+ ],
+ "src/data/pages/about.json": [
+  "73c0fa6cb0d28792858663c5"
+ ],
+ "src/data/pages/comics.json": [
+  "1d9436966f8d8b08e5095d5f"
+ ],
+ "src/data/pages/home.json": [
+  "c1d50d97876fc9fe18b4b7a4"
+ ],
+ "src/data/pages/portfolio.json": [
+  "79e9be3dddefb127d6374ee1"
+ ],
+ "src/data/pages/sketchbook.json": [
+  "29f6a2761170ed1acc7fe6fa"
+ ],
+ "src/data/pages/writing.json": [
+  "403bc1b57b41cbaf1093f84f"
+ ]
+}

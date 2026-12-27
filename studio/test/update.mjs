@@ -15,7 +15,7 @@ const a = await open({ ZEROIN_UPDATE: `http://127.0.0.1:${s.address().port}` }),
 const ask = () => app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('update').click());
 try {
   await app.evaluate(({ app: x }) => { globalThis.told = []; x.on('update-notified', (t) => globalThis.told.push(t)); });
-  ok('처음에는 단추가 없음', await b.isHidden());
+  ok('처음에는 버튼이 없음', await b.isHidden());
   go(); await b.waitFor({ timeout: 20000 });
   ok('켜 두면 저절로 새 버전을 알려 줌', (await b.textContent()).includes('9.9.9'), await b.textContent());
   const told = () => app.evaluate(() => globalThis.told);
@@ -28,7 +28,7 @@ try {
     await b.click(); await page.waitForFunction(() => window.went);
     ok('맥에서는 내려받는 페이지를 엶', (await page.evaluate(() => window.went)).endsWith('/web-studio/releases/latest'));
   }
-  version = '0.0.1'; await ask(); await toast.filter({ hasText: '가장 새것' }).waitFor(); ok('최신이면 최신이라고 알려 줌', true);
+  version = '0.0.1'; await ask(); await toast.filter({ hasText: '최신입니다' }).waitFor(); ok('최신이면 최신이라고 알려 줌', true);
   down = true; await ask(); await toast.filter({ hasText: '확인하지 못했습니다' }).waitFor(); ok('확인하지 못하면 알려 줌', true);
   ok('오류 없음', !a.errors.length, a.errors.join(' | '));
 } catch (e) { ok('끝까지 진행', false, e.message); }

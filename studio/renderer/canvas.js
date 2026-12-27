@@ -1,11 +1,13 @@
 /** 가운데 화면: 실제 사이트와 같은 렌더러로 그리고, 고르기·옮기기·크기·글쓰기를 맡습니다. */
-import { drawSections, styles, themeCss } from '/engine/lib/render.js';
-import { S, doc, common, isItem, itemInfo, items, allSections, find, contains, edit, commit } from './state.js';
+import { drawSections, styles, themeCss, floatOf, popOf, esc } from '/engine/lib/render.js';
+import { themeOf, noteOf } from '/engine/note/page.js';
+import { S, doc, common, isItem, itemInfo, items, allSections, find, contains, edit, commit, note, onBook } from './state.js';
+import * as N from './note.js';
 import { NAMES, block, fresh } from './parts.js';
 import { h } from './ui.js';
 
 const frame = document.getElementById('canvas'), fit = document.getElementById('fit'), stage = document.getElementById('stage');
-let D, W, zoom = 1, onPick = () => {}, onOpen = () => {}, onReady = () => {}, art = {}, writing = null;
+let D, W, zoom = 1, onPick = () => {}, onOpen = () => {}, art = {}, writing = null;
 const el = (id) => D.getElementById(`b-${id}`);
 const size = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok({ src, w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => ok(null); i.src = src; });
 
@@ -15,8 +17,11 @@ function ready() {
     addEventListener('message', f);
   });
 }
-export async function boot({ pick, open, ready: wired }) {
-  onPick = pick; onOpen = open; onReady = wired;
+let keys = () => {};
+export async function boot({ pick, open, keys: k }) {
+  keys = k;
+  onPick = pick; onOpen = open;
+  N.setup({ pick, open, keys });
   if (!frame.contentWindow.engine) await ready();
   art.logo = await size('/engine/assets/logo.webp');
   wire();
@@ -35,19 +40,31 @@ export function context() {
   };
 }
 const paper = () => (isItem() ? doc().paper || (S.key.includes('/portfolio/') ? 'black' : 'white') : doc().paper || 'white');
+const theme = () => themeOf(common());
 export function look() {
-  D.getElementById('look').textContent = themeCss(common().theme, (p) => `/media/${p}`) + styles(allSections());
+  if (onBook()) return N.draw();
+  D.getElementById('look').textContent = themeCss(theme(), (p) => `/media/${p}`) + styles(allSections());
   D.documentElement.dataset.paper = paper();
   D.querySelectorAll('.blot').forEach((e) => e.blot?.refresh());
+  W.engine.refreshDoodles();
   box();
 }
+/** 공책의 장은 공책 화면에, 작품과 다른 페이지는 블록 화면에 그립니다. */
+function side() {
+  const b = onBook(); if (frame.hidden !== b) { frame.hidden = b; N.el.hidden = !b; }
+  if (!b) N.rest(); resize();
+}
 export function draw() {
+  side();
+  if (onBook()) return N.draw();
   if (writing) return look();
-  const c = context();
+  const c = context(), t = theme(), put = (k, v) => { if (v) D.body.dataset[k] = v; else delete D.body.dataset[k]; };
+  put('float', floatOf(t, doc(), c.img)); put('pop', t.spill?.on && t.spill.kind === 'doodle' && popOf(t.spill)); put('ink', t.spill?.on && t.spill.kind !== 'doodle' && t.spill.colors.join('|'));
   look();
-  D.getElementById('p-header').innerHTML = drawSections(common().header, c);
+  D.documentElement.toggleAttribute('data-note', note());
+  D.getElementById('p-header').innerHTML = note() ? '<a class="to-note" href="/#' + (isItem() ? S.key.split('/')[1] : '') + '"><svg viewBox="0 0 12 22" width="10" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>' + esc((isItem() && noteOf(common()).leaves[S.key.split('/')[1]].name) || '공책') + '</a>' : drawSections(common().header, c);
   D.getElementById('p-main').innerHTML = drawSections(doc().sections, c);
-  D.getElementById('p-footer').innerHTML = drawSections(common().footer, c);
+  D.getElementById('p-footer').innerHTML = note() ? '' : drawSections(common().footer, c);
   if (!S.trying) {
     const hidden = (l) => l.forEach((b) => { const e = el(b.id); if (e && (S.view === 'pc' ? b.s?.hide : b.m?.hide)) { e.classList.add('off'); e.style.display = b.type === 'group' ? 'flex' : b.type === 'section' ? 'block' : 'block'; } if (b.children) hidden(b.children); });
     hidden(allSections());
@@ -56,11 +73,12 @@ export function draw() {
   box();
 }
 export function resize() {
-  const w = S.view === 'pc' ? 1440 : 390, room = stage.clientWidth - 32, tall = stage.clientHeight - 32;
-  zoom = Math.min(1, room / w);
-  frame.style.width = `${w}px`;
-  frame.style.height = `${Math.round(tall / zoom)}px`;
-  frame.style.transform = `scale(${zoom})`;
+  const w = S.view === 'pc' ? 1440 : 390, room = stage.clientWidth - 32, full = stage.clientHeight - 32, book = onBook();
+  zoom = Math.min(1, room / w, book ? full / 700 : 1);
+  // 공책은 한 화면에 한 장이라 실제 화면과 비슷한 높이로 봅니다.
+  const tall = book ? Math.min(full, Math.round((S.view === 'pc' ? 900 : 844) * zoom)) : full;
+  for (const f of [frame, N.el]) Object.assign(f.style, { width: `${w}px`, height: `${Math.round(tall / zoom)}px`, transform: `scale(${zoom})` });
+  N.resize(zoom);
   fit.style.width = `${Math.floor(w * zoom)}px`;
   fit.style.height = `${tall}px`;
   if (D) { D.documentElement.style.setProperty('--zoom', zoom); requestAnimationFrame(box); }
@@ -68,7 +86,8 @@ export function resize() {
 /** 실제처럼 보기: 편집 표시를 걷고 움직임과 소리를 켭니다. */
 export async function setTry(on) {
   stopWriting();
-  S.trying = on;
+  S.trying = on; side();
+  if (onBook()) return N.reset();
   const wait = ready();
   frame.contentWindow.location.reload();
   await wait;
@@ -76,12 +95,13 @@ export async function setTry(on) {
   D.documentElement.style.setProperty('--zoom', zoom);
   if (on) { D.documentElement.classList.remove('editing'); D.documentElement.classList.add('js'); }
   draw();
+  D.documentElement.toggleAttribute('data-note', note());
   if (on) W.engine.start(doc().sound?.src ? { ...doc().sound, src: `/media/${doc().sound.src}` } : null);
 }
 export const play = (id) => { const e = el(id); if (e?.dataset.anim) W.engine.playAnim(e); };
 /** 페이지를 넘기는 움직임을 다른 페이지로 갔다가 돌아오며 보여 줍니다. 편집하던 페이지는 바뀌지 않습니다. */
 export async function playLeap() {
-  if (S.trying) return;
+  if (S.trying || note()) return;
   const key = S.key, other = key === 'page/home' ? Object.keys(S.docs).find((k) => k.startsWith('page/') && !/home|404/.test(k)) : 'page/home', o = common().theme.leap;
   if (!other) return;
   stopWriting(); if (S.sel) pick(null);
@@ -93,7 +113,7 @@ export async function playLeap() {
   } finally { draw(); }
 }
 export function scrollTo(id) { const e = id && el(id); if (e) e.scrollIntoView({ block: 'nearest', behavior: 'instant' }); }
-export const toTop = () => W.scrollTo(0, 0);
+export const toTop = () => (onBook() ? N.show() : W.scrollTo(0, 0));
 
 /* ---------- 고르기 표시 ---------- */
 function put(boxEl, target) {
@@ -103,6 +123,7 @@ function put(boxEl, target) {
   Object.assign(boxEl.style, { left: `${r.left + W.scrollX}px`, top: `${r.top + W.scrollY}px`, width: `${r.width}px`, height: `${r.height}px` });
 }
 export function box() {
+  if (onBook()) return N.box();
   if (!D) return;
   const p = D.getElementById('pick-box'), hit = !S.trying && S.sel && find(S.sel);
   put(p, hit && el(S.sel));
@@ -111,7 +132,7 @@ export function box() {
   p.lastElementChild.hidden = hit.b.type === 'section' || !!writing;
 }
 const idOf = (t) => t?.closest?.('.b, .sec')?.id?.slice(2) || null;
-export function pick(id) { if (writing && writing.id !== id) stopWriting(); S.sel = id; box(); onPick(id); }
+export function pick(id) { if (onBook()) return N.pick(id); if (writing && writing.id !== id) stopWriting(); S.sel = id; box(); onPick(id); }
 
 /* ---------- 글 바로 고치기 ---------- */
 const OK = { B: [], STRONG: [], I: [], EM: [], U: [], S: [], BR: [], P: [], UL: [], OL: [], LI: [], A: ['href'], SPAN: [] };
@@ -156,6 +177,7 @@ function typed() {
   }, { live: true, look: true });
 }
 export function stopWriting() {
+  N.stopWriting();
   if (!writing) return;
   const { e } = writing;
   typed();
@@ -177,10 +199,10 @@ function bar() {
     h('button', { onmousedown: keep, onclick: cmd('bold'), title: '굵게', style: 'font-weight:700' }, '굵게'),
     h('button', { onmousedown: keep, onclick: cmd('underline'), style: 'text-decoration:underline' }, '밑줄'),
     h('button', { onmousedown: keep, onclick: cmd('strikeThrough'), style: 'text-decoration:line-through' }, '취소선'),
-    h('input', { type: 'color', title: '고른 글자 색', value: '#e23b2e', onmousedown: () => { const s = W.getSelection(); range = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; }, onchange: (e) => { const s = W.getSelection(); if (range) { s.removeAllRanges(); s.addRange(range); } cmd('foreColor', e.target.value)(); } }),
+    h('input', { type: 'color', title: '글자 색', value: '#e23b2e', onmousedown: () => { const s = W.getSelection(); range = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; }, onchange: (e) => { const s = W.getSelection(); if (range) { s.removeAllRanges(); s.addRange(range); } cmd('foreColor', e.target.value)(); } }),
     many && h('button', { onmousedown: keep, onclick: cmd('insertUnorderedList') }, '목록'),
     h('button', { onmousedown: keep, onclick: () => { const s = W.getSelection(); range = s.rangeCount ? s.getRangeAt(0).cloneRange() : null; link.hidden = false; link.focus(); } }, '링크'), link,
-    h('button', { onmousedown: keep, onclick: cmd('removeFormat') }, '꾸밈 지우기'));
+    h('button', { onmousedown: keep, onclick: cmd('removeFormat') }, '서식 지우기'));
   link.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !range) return; const s = W.getSelection(); s.removeAllRanges(); s.addRange(range); const v = link.value.trim(); v ? cmd('createLink', /^(https?:|mailto:|\/)/.test(v) ? v : `https://${v}`)() : cmd('unlink')(); link.hidden = true; });
   document.body.append(b);
   const r = writing.e.getBoundingClientRect(), f = frame.getBoundingClientRect(), y = f.top + r.top * zoom - 52;
@@ -195,7 +217,7 @@ export const shape = (b) => (mobile() ? (b.m ??= {}) : (b.s ??= {}));
 const r1 = (v) => Math.round(v * 10) / 10;
 function wire() {
   W = frame.contentWindow; D = frame.contentDocument;
-  onReady();
+  D.addEventListener('keydown', (e) => keys(e));
   D.addEventListener('click', (e) => {
     const a = e.target.closest('a');
     if (a) {
@@ -372,10 +394,11 @@ export function step(d) {
   scrollTo(S.sel);
 }
 export function nudge(dx, dy) {
+  if (onBook()) return N.nudge(dx, dy);
   const hit = S.sel && find(S.sel);
   if (!hit || !(hit.b.s?.free || hit.b.m?.free)) return false;
   edit(() => { const s = shape(hit.b); if (mobile() && !('free' in s)) Object.assign(s, { free: true, x: hit.b.s.x, y: hit.b.s.y }); s.x = r1(Number(s.x || 0) + dx); s.y = r1(Number(s.y || 0) + dy); }, { look: true });
   return true;
 }
-export const isWriting = () => !!writing;
-export const frameDoc = () => D;
+export const isWriting = () => !!writing || N.isWriting();
+export const frameDoc = () => (onBook() ? N.frameDoc() : D);

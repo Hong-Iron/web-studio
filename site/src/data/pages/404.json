@@ -18,29 +18,24 @@
       },
       "children": [
         {
-          "id": "a01h",
-          "type": "blot",
-          "kind": "ink",
-          "seed": 23,
-          "rough": 42,
-          "drops": 7,
-          "move": 30,
-          "react": "push",
-          "vary": true,
-          "eyes": true,
+          "id": "d007",
+          "type": "doodle",
+          "shape": "image",
+          "src": "character.webp",
+          "face": "character-face.webp",
+          "seed": 21,
           "s": {
             "free": true,
-            "x": 72,
-            "y": 14,
-            "w": 300,
             "z": -1,
-            "color": "var(--ink)"
+            "x": 66,
+            "y": 22,
+            "w": 340
           },
           "m": {
             "free": true,
-            "x": 50,
-            "y": 88,
-            "w": 140
+            "x": 30,
+            "y": 70,
+            "w": 190
           }
         },
         {
@@ -49,11 +44,11 @@
           "tag": "h1",
           "html": "여기에는 아무것도 없습니다",
           "s": {
-            "size": 76,
+            "size": 112,
             "span": 16
           },
           "m": {
-            "size": 42
+            "size": 68
           }
         },
         {

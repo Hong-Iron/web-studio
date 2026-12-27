@@ -24,11 +24,11 @@
           "id": "a04r",
           "type": "title",
           "s": {
-            "size": 60,
+            "size": 84,
             "span": 24
           },
           "m": {
-            "size": 36
+            "size": 56
           }
         },
         {
@@ -51,6 +51,10 @@
           "s": {
             "mt": 56,
             "span": 24
+          },
+          "line": {
+            "type": "pen",
+            "width": 2.8
           }
         },
         {

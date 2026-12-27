@@ -175,8 +175,10 @@ function loop(t) {
 }
 const kick = () => { if (!raf && !still.matches) raf = requestAnimationFrame(loop); };
 
-const EMPTY = '.sec, .wrap, .b-group, .b-blot, .blot, .blot canvas, main, body, footer, header, .b-space, .orbit-stage, .orbit-view';
+export const EMPTY = '.sec, .floats, .doodle, .b-doodle, .works, .works li, .books, .books li, .posts, .posts li, .comics, .turn, .talk, .notes, .wrap, .b-group, .b-blot, .blot, .blot canvas, main, body, footer, header, .b-space, .orbit-stage, .orbit-view';
 const top = (x, y, use) => [...live].reverse().find((b) => b.seen && b.o[use] && b.hits(x, y));
+/** doodle.js가 채웁니다. pop은 빈 종이를 눌렀을 때 낙서를 그리는 일, taken은 낙서가 먼저 받은 누르기 */
+export const hooks = { pop: null, taken: null };
 let bound = false;
 function bind() {
   if (bound) return;
@@ -189,7 +191,7 @@ function bind() {
   }, { passive: true });
   document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
   addEventListener('pointerdown', (e) => {
-    if (e.button || !e.target.matches?.(EMPTY)) return;
+    if (e.button || hooks.taken === e || !e.target.matches?.(EMPTY)) return;
     const b = top(e.clientX, e.clientY, 'd') || top(e.clientX, e.clientY, 'p');
     if (!b) return spill(e);
     if (e.pointerType === 'touch') { if (b.o.p) b.splash(e.clientX, e.clientY, 0.8); return; }
@@ -210,7 +212,8 @@ function bind() {
 /** 빈 종이를 누르고 있으면 그 자리에 잉크가 번집니다. 잠시 뒤에 마릅니다. */
 const spills = [];
 function spill(e) {
-  const colors = document.body.dataset.ink?.split('|').filter(Boolean), sec = e.target.closest('.sec');
+  const colors = document.body.dataset.ink?.split('|').filter(Boolean), pops = document.body.dataset.pop?.split('|').filter(Boolean), sec = e.target.closest('.sec');
+  if (pops?.length && sec && hooks.pop && !still.matches && e.pointerType !== 'touch') return hooks.pop(e, pops, sec);
   if (!colors?.length || !sec || still.matches || e.pointerType === 'touch') return;
   const r = sec.getBoundingClientRect(), el = document.createElement('span'), t0 = performance.now();
   el.className = 'blot spill';

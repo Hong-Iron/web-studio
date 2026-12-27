@@ -1,0 +1,10 @@
+---
+// 공책일 때 /portfolio/ 같은 주소로 들어오면 그 장을 펼칩니다.
+import { note, url } from '../lib/site';
+import { SHELVES } from '../note/page.js';
+import common from '../data/common.json';
+export const getStaticPaths = () => (note ? [...SHELVES, 'about'].map((shelf) => ({ params: { shelf } })) : []);
+const to = url(`#${Astro.params.shelf}`);
+---
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>{common.name}</title><meta http-equiv="refresh" content={`0;url=${to}`} /></head><body><a href={to}>공책 펼치기</a></body></html>

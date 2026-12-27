@@ -2,6 +2,8 @@
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
+const shipped = require('./shipped.json');
 
 const OWN = ['src/data', 'src/content', 'src/assets/uploads', 'public/uploads'];
 const SKIP = new Set(['node_modules', 'dist', '.astro', '.DS_Store', '.git', '.trash']);
@@ -28,6 +30,19 @@ module.exports = function store(root, template) {
     await fsp.writeFile(`${f}.tmp`, data);
     await fsp.rename(`${f}.tmp`, f);
   };
+  /** 한 번도 고치지 않은 견본이면 새 버전의 견본으로 바꿉니다. 페이지나 공통 설정을 하나라도 고쳤으면 아무것도 건드리지 않습니다. */
+  async function renew() {
+    const read = (rel) => fsp.readFile(at(rel), 'utf8').catch(() => null), print = (t) => createHash('sha256').update(t.replace(/\r\n/g, '\n')).digest('hex').slice(0, 24);
+    const same = async (rel) => { const t = await read(rel); return t !== null && !!shipped[rel]?.includes(print(t)); };
+    const all = await files(template), pages = all.filter((f) => /^src\/data\/.*\.json$/.test(f)), mine = (await list('src/data/pages', /\.json$/)).map((f) => `src/data/pages/${f}`);
+    if (mine.some((f) => !pages.includes(f))) return;
+    for (const f of pages) if (!(await same(f))) return;
+    const items = [];
+    for (const f of all.filter((x) => /^src\/content\/.*\.json$/.test(x))) if (await same(f)) items.push(f);
+    const next = await Promise.all([...items, ...pages].map(async (f) => [f, await fsp.readFile(path.join(template, f), 'utf8')])), text = next.map((x) => x[1]).join();
+    for (const f of all.filter((x) => /^(src\/assets|public)\/uploads\//.test(x))) if (!fs.existsSync(at(f)) && text.includes(path.basename(f))) await put(f, await fsp.readFile(path.join(template, f)));
+    for (const [f, t] of next) await put(f, t);
+  }
   /** 처음이면 견본을 통째로 복사하고, 다음부터는 엔진 파일만 새 버전으로 바꿉니다. */
   async function init() {
     const fresh = !fs.existsSync(at('.zeroin-site'));
@@ -38,6 +53,7 @@ module.exports = function store(root, template) {
       if (!old || !old.equals(src)) await put(rel, src);
     }
     for (const o of OWN) await fsp.mkdir(at(o), { recursive: true });
+    if (!fresh) await renew();
     return fresh;
   }
   const json = async (rel) => JSON.parse(await fsp.readFile(at(rel), 'utf8'));

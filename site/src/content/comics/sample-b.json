@@ -3,7 +3,7 @@
   "date": "2026-12-08",
   "summary": "오늘 뭐 했더라.",
   "role": "",
-  "cover": "sample-comic-b-1.webp",
+  "cover": "",
   "sample": true,
   "draft": false,
   "sections": [
@@ -24,12 +24,12 @@
           "id": "a052",
           "type": "title",
           "s": {
-            "size": 60,
+            "size": 84,
             "span": 12,
             "col": 7
           },
           "m": {
-            "size": 36
+            "size": 56
           }
         },
         {
@@ -55,6 +55,10 @@
             "gap": 20,
             "col": 7,
             "span": 12
+          },
+          "line": {
+            "type": "pen",
+            "width": 2.8
           }
         },
         {
@@ -71,5 +75,10 @@
         }
       ]
     }
-  ]
+  ],
+  "book": {
+    "title": true,
+    "color": "#f0b400",
+    "doodle": "smile"
+  }
 }

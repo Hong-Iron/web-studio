@@ -3,7 +3,7 @@
   "date": "2026-12-05",
   "summary": "서랍에서 나온 그림들",
   "role": "",
-  "cover": "",
+  "cover": "sample-crowd.webp",
   "sample": true,
   "draft": false,
   "sections": [
@@ -24,12 +24,12 @@
           "id": "a05l",
           "type": "title",
           "s": {
-            "size": 60,
+            "size": 84,
             "span": 12,
             "col": 7
           },
           "m": {
-            "size": 36
+            "size": 56
           }
         },
         {
@@ -54,10 +54,22 @@
           }
         },
         {
+          "id": "a05oc",
+          "type": "comments",
+          "s": {
+            "mt": 104,
+            "col": 7,
+            "span": 12
+          },
+          "m": {
+            "mt": 72
+          }
+        },
+        {
           "id": "a05o",
           "type": "turn",
           "s": {
-            "mt": 120,
+            "mt": 88,
             "span": 12,
             "col": 7
           },

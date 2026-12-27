@@ -1,0 +1,38 @@
+---
+import './note.css';
+import { fontsFor } from '../lib/fonts';
+import { noteContext, share, url } from '../lib/site';
+import { drawNote } from './page.js';
+const c = await noteContext(), { common } = c, { html, css, data, tones } = drawNote(c);
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+---
+<!doctype html>
+<html lang="ko" data-root={url('')} data-here={url('')}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{common.name}</title>
+    <meta name="description" content={common.description} />
+    <meta name="theme-color" content={tones.home.bg} />
+    <link rel="icon" type="image/png" href={url('favicon.png')} />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    {Astro.site && <link rel="canonical" href={abs(url(''))} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={common.name} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={common.name} />
+    <meta property="og:description" content={common.description} />
+    <meta property="og:image" content={abs(await share())} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {fontsFor(JSON.stringify([common.theme.fonts, 'East Sea Dokdo', 'Nanum Pen Script'])).map((f) => <link rel="stylesheet" href={f} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <Fragment set:html={`<style>${css}</style>`} />
+  </head>
+  <body data-tones={data.tones} data-speed={data.speed} data-still={data.still}>
+    <Fragment set:html={html} />
+    <script>
+      import { start } from './book.js';
+      start();
+    </script>
+  </body>
+</html>

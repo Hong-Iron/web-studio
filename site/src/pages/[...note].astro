@@ -1,0 +1,7 @@
+---
+// 사이트 모양이 '넘기는 공책'일 때의 첫 화면. 다른 모양일 때는 아무것도 만들지 않습니다.
+import Book from '../note/Book.astro';
+import { note } from '../lib/site';
+export const getStaticPaths = () => (note ? [{ params: { note: undefined } }] : []);
+---
+<Book />

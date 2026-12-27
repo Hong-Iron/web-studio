@@ -2,7 +2,8 @@ import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import common from '../data/common.json';
 import logo from '../assets/logo.webp';
-import { imagesNeeded } from './render.js';
+import { imagesNeeded, floatPics } from './render.js';
+import { isNote, picsNeeded } from '../note/page.js';
 
 const byName = (files: Record<string, { default: ImageMetadata }>) =>
   Object.fromEntries(Object.entries(files).map(([k, v]) => [k.split('/').pop()!.normalize('NFC'), v.default]));
@@ -33,9 +34,10 @@ async function picture(name: string) {
   }
   return cache.get(name);
 }
-export async function context(sections: any[], here: string, item?: any) {
+export async function context(sections: any[], here: string, item?: any, page?: any) {
   const all = [...common.header, ...sections, ...common.footer], ready: Record<string, any> = {};
-  await Promise.all(imagesNeeded(all, items).map(async (n: any) => (ready[n] = await picture(n))));
+  const float = floatPics(common.theme as any, page).flatMap((p: any) => [p.src, p.face]).filter(Boolean);
+  await Promise.all([...new Set([...imagesNeeded(all, items), ...float])].map(async (n: any) => (ready[n] = await picture(n))));
   return {
     common, item, here, items, url,
     img: (n: string) => ready[n] ?? null,
@@ -43,4 +45,11 @@ export async function context(sections: any[], here: string, item?: any) {
     logo: { src: logo.src, w: logo.width, h: logo.height },
   };
 }
-export const share = async (name?: string) => (name && uploads[name] ? (await getImage({ src: uploads[name], width: Math.min(1200, uploads[name].width), format: 'jpg' })).src : url('og.jpg'));
+/** 사이트 모양이 '넘기는 공책'인지 */
+export const note: boolean = isNote(common);
+export async function noteContext() {
+  const ready: Record<string, any> = {};
+  await Promise.all(picsNeeded(items).map(async (n: any) => (ready[n] = await picture(n))));
+  return { common, items, pages, url, img: (n: string) => ready[n] ?? null, media: (p: string) => (/^https?:/.test(p) ? p : url(p)) };
+}
+export const share = async (name?: string) => (name && uploads[name] ? (await getImage({ src: uploads[name], width: Math.min(1200, uploads[name].width), format: 'jpg' })).src : url(note ? 'og-note.jpg' : 'og.jpg'));

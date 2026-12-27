@@ -25,7 +25,7 @@ module.exports = function updates({ say, openWeb, focus, busy, page, feed, quiet
       if (!r?.isUpdateAvailable) return asked && say({ state: 'none', version: app.getVersion() });
       const { version } = r.updateInfo;
       set({ state: 'new', version });
-      if (told !== version) { told = version; notify(`Web Studio ${version} 버전이 나왔습니다`, install ? '누르면 내려받습니다. 만들던 사이트는 그대로 남습니다.' : '누르면 내려받는 페이지가 열립니다.', next); }
+      if (told !== version) { told = version; notify(`Web Studio ${version} 버전이 나왔습니다`, install ? '누르면 다운로드합니다. 만들던 사이트는 그대로 남습니다.' : '누르면 다운로드 페이지가 열립니다.', next); }
     } catch { if (asked) say({ state: 'error' }); }
   }
   /** 알림이나 단추를 눌렀을 때 다음 단계로 넘어갑니다. */
