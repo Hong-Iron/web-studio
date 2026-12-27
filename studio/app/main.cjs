@@ -9,8 +9,9 @@ const makeUpdates = require('./update.cjs');
 const dev = !app.isPackaged, env = dev ? process.env : {};
 const siteDir = dev ? path.join(__dirname, '../../site') : path.join(process.resourcesPath, 'site');
 const fontDir = dev ? path.join(siteDir, 'node_modules/@fontsource') : path.join(process.resourcesPath, 'fonts');
-const guideFile = dev ? path.join(__dirname, '../../도메인-등록-가이드.html') : path.join(process.resourcesPath, '도메인-등록-가이드.html');
-const manualFile = dev ? path.join(__dirname, '../../사용-설명서.html') : path.join(process.resourcesPath, '사용-설명서.html');
+// 앱 안의 파일 이름은 영문으로 둡니다. 한글 이름은 맥 설치 파일에서 자모가 나뉘어 저장되어 서명이 깨집니다.
+const guideFile = dev ? path.join(__dirname, '../../도메인-등록-가이드.html') : path.join(process.resourcesPath, 'guide.html');
+const manualFile = dev ? path.join(__dirname, '../../사용-설명서.html') : path.join(process.resourcesPath, 'manual.html');
 if (env.ZEROIN_USERDATA) app.setPath('userData', env.ZEROIN_USERDATA);
 protocol.registerSchemesAsPrivileged([{ scheme: 'zeroin', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 // 윈도우 알림은 이 이름표가 설치 파일의 appId와 같아야 뜹니다.

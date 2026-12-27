@@ -40,6 +40,14 @@ jobs:
         run: |
           (cd studio && npx electron-builder --win --publish never -c.extraMetadata.version=99.0.0 -c.directories.output=next)
           node studio/test/installed.mjs studio/dist/web-studio-win-x64.exe studio/next
+      - name: 맥 설치 파일 안의 앱 서명 보기
+        if: matrix.name == 'mac'
+        run: |
+          for f in studio/dist/*.dmg; do
+            hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$f"
+            codesign --verify --deep --strict --verbose=1 "$RUNNER_TEMP/dmg/Web Studio.app"
+            hdiutil detach "$RUNNER_TEMP/dmg"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
