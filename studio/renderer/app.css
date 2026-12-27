@@ -27,7 +27,7 @@ button.bad { color: var(--bad); }
 #left { border-right: 1px solid var(--line); display: flex; flex-direction: column; }
 #right { border-left: 1px solid var(--line); }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px; gap: 4px; position: sticky; top: 0; z-index: 2; background: var(--card); border-bottom: 1px solid var(--line); }
-.tabs button { border-color: transparent; background: none; }
+.tabs button { border-color: transparent; background: none; padding-inline: 2px; white-space: nowrap; }
 .tabs [aria-selected='true'] { background: #ebebeb; font-weight: 600; }
 #panel { padding: 12px; }
 #panel h2, .side h2 { margin: 24px 0 8px; padding-inline: 8px; font-size: 13px; font-weight: 600; color: var(--soft); display: flex; align-items: center; justify-content: space-between; }

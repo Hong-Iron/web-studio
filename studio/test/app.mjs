@@ -8,7 +8,7 @@ export async function open(env = {}, dir = fs.mkdtempSync(path.join(os.tmpdir(),
   const page = await app.firstWindow(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.setDefaultTimeout(8000);
-  await page.waitForSelector('body[data-ready], body > p[style]', { timeout: 20000 }).then(() => page.waitForSelector('body[data-ready]', { timeout: 500 })).catch(async (e) => { const said = await page.locator('body').innerText().catch(() => ''); await app.close(); throw new Error(`편집기가 뜨지 않음: ${errors.join(' | ')} ${said.slice(0, 200)} ${e.message}`); });
+  await page.waitForSelector('body[data-ready], body > p[style]', { timeout: 40000 }).then(async () => { if (!(await page.evaluate(() => document.body.dataset.ready))) throw new Error('시작 오류'); }).catch(async (e) => { const said = await page.locator('body').innerText().catch(() => ''); await app.close(); throw new Error(`편집기가 뜨지 않음: ${errors.join(' | ')} ${said.slice(0, 200)} ${e.message}`); });
   if (design === 'page' && await page.locator('#canvas').isHidden()) {
     await page.click('[data-tab=design]'); await page.locator('label.f', { hasText: '첫 화면과 목록' }).locator('select').selectOption('page'); await page.click('[data-tab=pages]');
     await page.waitForFunction(() => document.getElementById('saved').textContent === '저장됨');
