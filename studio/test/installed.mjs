@@ -25,7 +25,9 @@ if (b) {
   await page.waitForSelector('body[data-ready]', { timeout: 60000 }).catch(() => {});
   ok('사이트가 화면에 뜸', await page.evaluate(() => document.body.dataset.ready === '1'), await page.evaluate(() => document.body.innerText.slice(0, 300)));
   ok('이름', (await page.title()) === 'Web Studio');
-  await page.frame({ url: /preview\.html/ }).evaluate(() => document.fonts.ready.then(() => document.fonts.check('16px "IBM Plex Sans KR"'))).then((v) => ok('글꼴', v));
+  ok('공책이 보임', await page.locator('#book').isVisible());
+  const fonts = await page.frame({ url: /note\.html/ }).evaluate(async () => { const used = [...new Set([...document.querySelectorAll('body *')].filter((e) => e.textContent.trim()).map((e) => getComputedStyle(e).fontFamily.split(',')[0]))]; const got = await Promise.all(used.map((f) => document.fonts.load(`16px ${f}`, '가A').then((l) => [f, l.length, l.every((x) => x.status === 'loaded')], (e) => [f, 0, e.message]))); return got; });
+  ok('글꼴', fonts.some((f) => f[1]) && fonts.every((f) => !f[1] || f[2] === true), JSON.stringify(fonts));
   await page.screenshot({ path: 'studio/dist/web-studio-windows-screen.png' });
   if (next) try {
     const b1 = page.locator('[data-do=update]'), was = version();

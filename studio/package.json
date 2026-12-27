@@ -1,7 +1,7 @@
 {
   "name": "web-studio",
   "productName": "Web Studio",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "사이트를 고치고 GitHub로 공개하는 프로그램",
   "author": "Hong-Iron",
   "private": true,
