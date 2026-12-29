@@ -1,5 +1,5 @@
 /** 블록 이름, 새 블록의 기본값, 새 작품 틀 */
-export const NAMES = { section: '구역', group: '묶음', text: '글자', image: '그림', images: '그림 여러 장', video: '영상', audio: '소리 버튼', button: '버튼', line: '선', blot: '얼룩', doodle: '낙서', comments: '댓글', pad: '낙서판', list: '작품 목록', logo: '로고', menu: '메뉴', space: '여백', title: '작품 제목', meta: '날짜와 역할', turn: '이전, 다음' };
+export const NAMES = { section: '구역', group: '묶음', text: '글자', image: '그림', images: '그림 여러 장', video: '영상', audio: '소리 버튼', button: '버튼', line: '선', blot: '얼룩', doodle: '낙서', vote: '좋아요와 싫어요', comments: '댓글', pad: '낙서판', list: '작품 목록', logo: '로고', menu: '메뉴', space: '여백', title: '작품 제목', meta: '날짜와 역할', turn: '이전, 다음' };
 export const TAGS = { h1: '아주 큰 제목', h2: '큰 제목', h3: '작은 제목', p: '본문', list: '목록', quote: '인용문' };
 export const BLOTS = { ink: '잉크', wash: '물에 번진 잉크', ring: '컵 자국', spray: '흩뿌린 점', image: '내 그림' };
 export const DOODLE_NAMES = { star: '별', heart: '하트', sun: '태양', moon: '달', cloud: '구름', flower: '꽃', bolt: '번개', smile: '웃는 얼굴', spiral: '소용돌이', note: '음표', drop: '물방울', fish: '물고기' };
@@ -24,6 +24,7 @@ export const fresh = {
   blot: () => block('blot', { kind: 'ink', seed: Math.floor(Math.random() * 900) + 1, rough: 45, drops: 6, move: 30, react: 'push', s: { free: true, x: 40, y: 20, w: 240, z: -1 } }),
   pad: () => block('pad', { hint: '여기에 그려 보세요', ratio: '5:4', colors: ['#141414', '#d8331f', '#2447d8', '#1f7a4d', '#f0b400'], line: { type: 'pen', width: 2.6 }, s: { mt: 32, span: 10 } }),
   doodle: () => block('doodle', { shape: 'star', seed: Math.floor(Math.random() * 900) + 1, move: 40, react: 'push', s: { free: true, x: 40, y: 20, w: 120, z: -1 } }),
+  vote: () => block('vote', { s: { mt: 72, col: 7, span: 12 }, m: { mt: 48 } }),
   comments: () => block('comments', { s: { mt: 88, col: 7, span: 12 }, m: { mt: 64 } }),
   works: () => block('list', { collection: 'sketchbook', layout: 'scatter', count: 3, s: { mt: 32 } }),
   menu: () => block('menu', { under: true, items: [{ label: '포트폴리오', to: 'portfolio/' }], s: { mt: 24 } }),
@@ -37,7 +38,7 @@ export const PALETTE = [
   ['낙서와 얼룩', [['doodle', '낙서 넣기'], ['blot', '얼룩 넣기']]],
   ['글', [['h1', '큰 제목'], ['h2', '제목'], ['p', '본문'], ['list', '목록'], ['quote', '인용문']]],
   ['그림과 소리', [['image', '그림'], ['images', '여러 장'], ['video', '영상'], ['audio', '소리'], ['pad', '낙서판']]],
-  ['연결', [['button', '버튼'], ['works', '작품 목록'], ['menu', '메뉴'], ['logo', '로고'], ['comments', '댓글']]],
+  ['연결', [['button', '버튼'], ['works', '작품 목록'], ['menu', '메뉴'], ['logo', '로고'], ['vote', '좋아요, 싫어요'], ['comments', '댓글']]],
   ['꾸미기', [['line', '선'], ['space', '여백'], ['group', '세로 묶음'], ['columns', '가로 묶음'], ['section', '새 구역']]],
 ];
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -52,7 +53,8 @@ export function makeItem(col, { title, date, text, role, images, video }) {
   else (video ? images.slice(1) : images).forEach((src, i) => body.push(block('image', { src, s: { mt: i ? 24 : 56, ...mid } })));
   if (text.trim() || col === 'writing') body.push(block('text', { tag: 'p', html: paragraphs(text) || '<p>여기에 글을 적어 주세요.</p>', s: { mt: 32, ...(col === 'comics' || col === 'writing' ? mid : { span: 14 }) } }));
   if (col === 'portfolio') body.push(block('group', { dir: 'row', s: { mt: 32, span: 24 }, children: [block('button', { label: '이런 작업 문의하기', to: 'mail' })] }));
-  if (col === 'writing') body.push(block('comments', { s: { mt: 104, ...mid }, m: { mt: 72 } }));
+  if (col === 'comics') body.push(block('vote', { s: { mt: 72, ...mid }, m: { mt: 48 } }));
+  if (col === 'comics' || col === 'writing') body.push(block('comments', { s: { mt: 104, ...mid }, m: { mt: 72 } }));
   body.push(block('turn', { s: { mt: 120, ...mid }, m: { mt: 72 } }));
   return { title, date, summary: text.trim().split('\n')[0].slice(0, 80), role: role || '', cover: images[0] || '', sample: false, draft: false, sections: [{ id: uid(), type: 'section', paper: '', s: { pt: 80, pb: 140 }, m: { pt: 48, pb: 100 }, children: body }] };
 }

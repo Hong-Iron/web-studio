@@ -28,7 +28,7 @@ const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
     <script is:inline>document.documentElement.classList.add('js');</script>
     <Fragment set:html={`<style>${css}</style>`} />
   </head>
-  <body data-tones={data.tones} data-speed={data.speed} data-still={data.still}>
+  <body data-tones={data.tones} data-speed={data.speed} data-still={data.still} data-sound={data.sound}>
     <Fragment set:html={html} />
     <script>
       import { start } from './book.js';

@@ -237,6 +237,15 @@ canvas.paper.ready { cursor: crosshair; touch-action: none; }
 .books :is(h2, h3) a { display: inline-block; }
 
 /* 댓글 */
+.vote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; }
+.vote[hidden] { display: none; }
+.vote button { min-height: 60px; padding: 0 6px 0 0; display: inline-flex; align-items: center; gap: 12px; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.vote svg { flex: none; width: 60px; height: auto; fill: none; stroke: currentColor; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.25s, scale 0.25s; }
+.vote button:hover svg { rotate: -7deg; } .vote button:active svg { scale: 0.92; }
+.vote [aria-pressed=true] .skin { fill: currentColor; } .vote [aria-pressed=true] g { stroke: var(--paper); }
+.vote b { min-width: 1.2em; font: 400 1.25em/1 var(--loud); text-align: left; }
+.vote-say { flex-basis: 100%; color: var(--soft); } .vote-say:empty { display: none; }
+@media (max-width: 640px) { .vote { column-gap: 18px; } .vote button { gap: 9px; } .vote svg { width: 50px; } } .vote-say.bad { color: var(--red); }
 .talk h2 { font-size: var(--fs, calc(26px * var(--k))); }
 .talk-n { color: var(--soft); }
 .notes li { display: grid; grid-template-columns: 52px auto 1fr; gap: 0 14px; align-items: baseline; padding: 18px 0; background: var(--p-pen) var(--at, 0) 100% / 1200px 8px repeat-x; }
@@ -442,7 +451,7 @@ html:has(.orbit.is-on:not(.is-ring)) .top .sec { background: none; --ink: #fff; 
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .js [data-anim]:not(.go) { opacity: var(--op, 1) !important; }
 }
-@media print { .menu, .turn, .b-blot, .b-doodle, .floats, .talk form, .sound-switch { display: none; } }
+@media print { .menu, .turn, .vote, .b-blot, .b-doodle, .floats, .talk form, .sound-switch { display: none; } }
 
 /* 넘기는 공책 안에 펼치는 작품과 글 */
 .to-note { position: fixed; z-index: 9; left: calc(var(--rim, 0px) + 18px); top: 14px; min-height: 44px; padding: 0 14px 2px; display: inline-flex; align-items: center; gap: 10px; font: 400 26px/1 var(--hand); color: var(--ink); background: var(--paper); text-decoration: none; border-radius: 6px; }

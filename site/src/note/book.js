@@ -1,6 +1,7 @@
 /** 넘기는 공책. PC는 아래에서 위로, 폭이 좁은 화면은 오른쪽에서 왼쪽으로 넘깁니다. */
 import { Curl } from './curl.js';
 import { hero, mini } from './hero.js';
+import { voice } from './sound.js';
 import { decor, face, flag, peek, wire } from './decor.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const out = (t) => 1 - (1 - t) ** 3, inout = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -15,6 +16,7 @@ export function start({ edit = false, at = '', signal, open: away } = {}) {
   const on = edit ? () => {} : (t, ...a) => t.addEventListener(...a), later = (fn, ms) => { const id = setInterval(fn, ms); signal?.addEventListener('abort', () => clearInterval(id)); };
   const slow = 100 / (Number(document.body.dataset.speed) || 100), still = 'still' in document.body.dataset, pages = Object.keys(tones).filter((k) => !leaves.some((l) => l.dataset.shelf === k));
   const curl = new Curl($('.curl')), stage = hero($('.stage'), $('.me'), signal), idx = (id) => leaves.findIndex((l) => l.id === id);
+  const say = edit ? { play() {} } : voice(document.body.dataset.sound ? JSON.parse(document.body.dataset.sound) : null, $('.hear'));
   const st = { at: 0, open: null, busy: false, p: 0, top: null, under: null };
   let late = false, axis = 'y', rest = 0, anim = 0, touched = false;
   const now = () => (st.open ? item : leaves[st.at]), tone = (l) => tones[l === item ? st.open.shelf : shelfOf(l)];
@@ -40,7 +42,7 @@ export function start({ edit = false, at = '', signal, open: away } = {}) {
     for (const x of [...leaves, item]) x.inert = x !== l;
     corner.hidden = !next; stage.play(l.id === 'home' && !edit); live(l);
     point(l);
-    $('meta[name=theme-color]').content = tone(l).bg; document.documentElement.dataset.leaf = l.id; if (late) { late = false; sync(); }
+    $('meta[name=theme-color]').content = tone(l).bg; document.documentElement.dataset.leaf = l.id; document.documentElement.toggleAttribute('data-dark', !!tone(l).dark); if (late) { late = false; sync(); }
   }
   function tween(from, to, ms, fn, end, e = inout) {
     cancelAnimationFrame(anim); const t0 = performance.now(); if (calm.matches) ms = 1;
@@ -48,7 +50,7 @@ export function start({ edit = false, at = '', signal, open: away } = {}) {
   }
   /** 앞으로 넘기기: 지금 장이 넘어가고 아래에서 to가 나옵니다. 뒤로 넘기기: to가 위에서 내려옵니다. */
   function turn(to, forward, done, from = null) {
-    const a = now(); st.busy = true; touched = true; live(null); point(to);
+    const a = now(); st.busy = true; touched = true; live(null); point(to); say.play('turn');
     if (forward) pile(a, to); else pile(to, a);
     const p0 = from ?? (forward ? st.p : 1), p1 = forward ? 1 : done.rest ?? 0;
     if (!forward && from === null) show(1);
@@ -73,7 +75,7 @@ export function start({ edit = false, at = '', signal, open: away } = {}) {
     f.addEventListener('load', () => { try { const d = f.contentDocument; f.classList.add('in'); f.title = d.title; next.loads++; if (st.open) { document.title = d.title; history.replaceState({ item: d.location.href }, '', d.location.href); } swipeIn(d); } catch {} });
     const show = () => { st.open = next; if (idx(shelf) >= 0 && shelfOf(leaves[st.at]) !== shelf) st.at = idx(shelf); };
     if (push) history.pushState({ item: u.href }, '', u.href);
-    const a = leaves[from]; st.busy = true; touched = true; live(null); pile(a, item); item.style.zIndex = 2;
+    const a = leaves[from]; st.busy = true; touched = true; live(null); say.play('open'); pile(a, item); item.style.zIndex = 2;
     tween(st.p, 1, 980 * slow, (p) => { st.p = p; a.style.clipPath = curl.draw(p, tones[shelfOf(a)], 1 + (Math.floor(performance.now() / 140) % 4)); }, () => { a.style.clipPath = ''; curl.wipe(); show(); settle(); f.focus(); });
   }
   function shut(push = true) {

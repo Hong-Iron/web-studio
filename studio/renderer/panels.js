@@ -5,7 +5,8 @@ import { NAMES, PALETTE, FONTS, BLOTS, DOODLE_NAMES, fresh, makeItem, block, uid
 import { h, toast, dialog, confirmBox, dropZone, shrink } from './ui.js';
 import { insert, placeNext, pick, scrollTo, playLeap } from './canvas.js';
 import * as I from './inspector.js';
-import { talkDialog } from './talk.js';
+import { talkDialog, VOTE_OLD } from './talk.js';
+import { paper } from '/engine/note/sound.js';
 import { DOODLES, sheetOf } from '/engine/lib/doodles.js';
 import { LEAVES, SHELVES, BASE, noteOf, themeOf } from '/engine/note/page.js';
 import * as N from './note.js';
@@ -94,12 +95,16 @@ function designTab() {
   const st = S.status, own = t.customFonts || [];
   const families = [...Object.keys(FONTS).filter((f) => !['loud', 'hand', 'plain'].includes(f)), ...own.map((f) => f.name)].map((f) => [f, FONTS[f] || f]);
   const book = note(), nb = noteOf(c), setNote = (k) => (v, live) => edit(() => { const n = (c.note ??= {}); if (v === undefined) delete n[k]; else n[k] = v; }, { live, look: true });
+  const setSound = (k) => (v, live) => { edit(() => { const s = ((c.note ??= {}).sound ??= {}); if (v === undefined) delete s[k]; else s[k] = v; }, { live, look: true }); if (!live && k !== 'volume') showTab(); };
   // 공책일 때 작품 종이의 색은 공책 쪽에 따로 적어서, 모양을 바꿔도 서로 섞이지 않습니다.
   const tone = (which) => (label, k, base) => { const o = book ? themeOf(c)[which] : t[which]; return swatch(label, { ...(base && { [k]: base }), ...o }, k, book ? (v, live) => edit(() => { ((c.note ??= {})[which] ??= {})[k] = v; }, { live, look: true }) : set(t[which], k)); };
   const white = tone('white'), black = tone('black');
   return [
     h('h2', {}, '사이트 모양'), h('div', { class: 'fields', style: 'padding:0 8px' }, I.select('첫 화면과 목록', book ? 'note' : 'page', [['note', '넘기는 공책'], ['page', '스크롤 페이지']], (v) => setDesign(v)), h('p', { class: 'note' }, '올린 작품과 글은 그대로 두고 보여 주는 방법만 바꿉니다. 언제든 되돌릴 수 있습니다.')),
-    book && [h('h2', {}, '공책 애니메이션'), h('div', { class: 'fields', style: 'padding:0 8px' }, I.number('종이 넘김 속도', nb.speed === 100 ? undefined : nb.speed, setNote('speed'), { min: 40, max: 250, by: 5, base: 100, unit: '%' }), I.check('그림의 선이 조금씩 떨립니다', nb.tremble, setNote('tremble')), h('p', { class: 'note' }, "'미리 보기'를 누르면 직접 넘겨 볼 수 있습니다."))],
+    book && [h('h2', {}, '공책 애니메이션'), h('div', { class: 'fields', style: 'padding:0 8px' }, I.number('종이 넘김 속도', nb.speed === 100 ? undefined : nb.speed, setNote('speed'), { min: 40, max: 250, by: 5, base: 100, unit: '%' }), I.check('그림의 선이 조금씩 떨립니다', nb.tremble, setNote('tremble')), I.number('첫 장 글자와 낙서가 밀리는 정도', nb.push === 100 ? undefined : nb.push, setNote('push'), { max: 300, by: 10, base: 100, unit: '%' }), h('p', { class: 'note' }, "'미리 보기'를 누르면 직접 넘겨 볼 수 있습니다.")),
+      h('h2', {}, '공책 소리'), h('div', { class: 'fields', style: 'padding:0 8px' }, I.check('종이를 넘기거나 작품을 펼칠 때 소리가 납니다', nb.sound.on, setSound('on')),
+        nb.sound.on && [I.number('소리 크기', nb.sound.volume, setSound('volume'), { base: 60, unit: '%' }), ['turn', 'open'].map((k) => h('div', { class: 'stack' }, I.media(k === 'turn' ? '넘기는 소리' : '펼치는 소리', 'audio', nb.sound[k], setSound(k)), h('div', { class: 'two' }, h('button', { type: 'button', 'data-hear': k, onclick: () => hear(k, nb.sound) }, '들어 보기'), nb.sound[k] && h('button', { type: 'button', class: 'bad', 'data-unhear': k, onclick: () => setSound(k)(undefined) }, '기본 소리로')))),
+          h('p', { class: 'note' }, '파일을 고르지 않으면 기본 종이 소리가 납니다. 방문자는 화면의 스피커 그림을 눌러 소리를 끌 수 있습니다. 브라우저 규칙 때문에 화면을 한 번 누르기 전에는 소리가 나지 않습니다.')])],
     h('h2', {}, '내 사이트'),
     h('div', { class: 'fields', style: 'padding:0 8px' }, st.url && h('button', { onclick: () => window.studio.open('site') }, '공개된 사이트 열기'), h('button', { 'data-do': 'domain', onclick: () => act('domain') }, st.domain ? `도메인: ${st.domain}` : '내 도메인 연결하기'), h('button', { onclick: () => window.studio.guide() }, '도메인 등록 가이드 보기'), st.loggedIn ? h('button', { onclick: () => act('logout') }, `GitHub 로그아웃 (${st.login})`) : h('button', { onclick: () => act('login') }, 'GitHub 로그인'), st.loggedIn && st.repo && h('button', { onclick: () => act('pull') }, '공개된 내용 가져오기'), h('button', { onclick: () => window.studio.openFolder() }, '사이트 폴더 열기')),
     h('h2', {}, '이름과 연락처'),
@@ -112,7 +117,7 @@ function designTab() {
       fl.on && [I.number('개수', fl.count, setFloat('count'), { min: 1, max: 24, base: 9 }), I.number('크기', fl.size, setFloat('size'), { min: 30, max: 260, base: 90, unit: 'px' }), I.number('속도', fl.speed, setFloat('speed'), { max: 400, by: 5, base: 100, unit: '%' }), I.select('마우스 반응', fl.react || 'push', [['push', '밀려납니다'], ['pull', '끌려옵니다'], ['none', '그냥 지나갑니다']], setFloat('react')),
         I.doodles('낙서 종류', (k) => (fl.kinds || Object.keys(DOODLES)).includes(k), toggle(() => (t.float.kinds ??= Object.keys(DOODLES)))),
         h('div', { class: 'f' }, h('span', {}, '함께 떠다닐 내 그림'), h('div', { class: 'stack' }, (fl.pics || []).map((p, i) => h('div', { class: 'item own-pic' }, h('div', { class: 'stack' }, I.imageField('그림', p.src, (v) => edit(() => (p.src = v))), I.imageField('따로 움직일 얼굴', p.face, (v) => edit(() => (p.face = v)))), h('button', { class: 'bad', onclick: () => { edit(() => t.float.pics.splice(i, 1)); showTab(); } }, '빼기'))), h('button', { 'data-do': 'floatpic', onclick: async () => { const n = await chooseImage(); if (!n?.length) return; await measure(n); edit(() => (t.float.pics ??= []).push({ src: n[0] })); showTab(); } }, '그림 넣기')))])],
-    h('h2', {}, '댓글'), h('div', { class: 'fields', style: 'padding:0 8px' }, h('button', { 'data-do': 'talk', onclick: async () => { if (await talkDialog()) showTab(); } }, c.comments?.url ? '댓글 연결 바꾸기' : '댓글 연결하기'), h('p', { class: 'note' }, c.comments?.url ? '구글 시트와 연결되어 있습니다.' : '아직 연결하지 않았습니다. 방문자가 쓴 댓글이 그 방문자의 브라우저에만 남습니다.')),
+    h('h2', {}, '댓글'), h('div', { class: 'fields', style: 'padding:0 8px' }, h('button', { 'data-do': 'talk', onclick: async () => { if (await talkDialog()) showTab(); } }, c.comments?.url ? '댓글 연결 바꾸기' : '댓글 연결하기'), h('p', { class: 'note' }, c.comments?.url ? (c.comments.v >= 2 ? '구글 시트와 연결되어 있습니다.' : VOTE_OLD) : '아직 연결하지 않았습니다. 방문자가 쓴 댓글이 그 방문자의 브라우저에만 남습니다.')),
     h('h2', {}, '색'), h('div', { style: 'padding:0 8px' }, Object.keys(t.crayons).map((k) => swatch(names[k] || k, t.crayons, k))),
     h('h2', {}, '흰 종이 (개인 작업)'), h('div', { style: 'padding:0 8px' }, white('종이', 'paper'), white('글자와 선', 'ink'), white('연한 글씨', 'soft'), white('얼룩', 'ghost'), white('공책 줄', 'rule', '#bcd3ea'), white('왼쪽 세로줄', 'edge', '#eda39c')),
     h('h2', {}, '검은 종이 (의뢰 작업)'), h('div', { style: 'padding:0 8px' }, black('종이', 'paper'), black('글자와 선', 'ink'), black('연한 글씨', 'soft'), black('얼룩', 'ghost'), black('공책 줄', 'rule', '#2e3743'), black('왼쪽 세로줄', 'edge', '#7c3d38')),
@@ -131,6 +136,13 @@ function designTab() {
       t.spill?.on && t.spill.kind !== 'doodle' && h('div', { class: 'f' }, h('span', {}, '잉크 색 (누를 때마다 하나씩 나옵니다)'), h('div', { class: 'colors' }, t.spill.colors.map((x, i) => h('input', { type: 'color', value: x, 'aria-label': `잉크 ${i + 1}`, onchange: (e) => edit(() => (t.spill.colors[i] = e.target.value)) })), h('button', { class: 'none', onclick: () => { edit(() => t.spill.colors.push('#2447d8')); showTab(); } }, '추가'), t.spill.colors.length > 1 && h('button', { class: 'none', onclick: () => { edit(() => t.spill.colors.pop()); showTab(); } }, '빼기'))))],
     h('h2', {}, '화면 폭'), h('div', { style: 'padding:0 8px 24px' }, I.number('최대 폭', t.max, set(t, 'max'), { min: 800, max: 2200, by: 20, base: 1560, unit: 'px' })),
   ];
+}
+/** 고른 소리를 사이트와 같은 크기로 한 번 들려줍니다. */
+let ear = null;
+function hear(kind, s) {
+  ear?.stop?.(); const loud = (Math.min(100, s.volume) / 100) ** 1.6;
+  if (s[kind]) { const a = new Audio(`/media/${s[kind]}`); a.volume = loud; a.play().catch(() => toast('이 소리 파일을 재생하지 못했습니다.')); ear = { stop: () => a.pause() }; return; }
+  const x = (hear.ctx ??= new AudioContext()), d = paper(x.sampleRate, kind), b = x.createBuffer(1, d.length, x.sampleRate), n = x.createBufferSource(), g = x.createGain(); b.copyToChannel(d, 0); g.gain.value = loud; n.buffer = b; n.connect(g).connect(x.destination); n.start(); ear = n;
 }
 /** 스크롤 페이지와 공책 사이를 오갑니다. 처음 공책으로 바꿀 때는 소개 글이 비어 있지 않게 한 줄 소개를 씁니다. */
 function setDesign(v) {
@@ -285,6 +297,7 @@ function leafSettings() {
         h('p', { class: 'note' }, 'Z, E, R, O, I, N은 손으로 그린 글자로 나오고 다른 글자는 제목 글꼴로 나옵니다.'),
         small('소개 쪽지'), h('button', { type: 'button', 'data-do': 'slip', onclick: () => { N.peekSlip(); I.show(); } }, N.slipOpen() ? '쪽지 닫기' : '쪽지 고치기'), I.text('메일 주소', common().email, (v, live) => edit(() => (common().email = v), { live }), { type: 'email' }),
         small('주변 낙서'), I.doodles('누르면 넣고 뺍니다', (x) => (n.doodles || Object.keys(DOODLES)).includes(x), (x) => { const all = n.doodles || Object.keys(DOODLES); put('doodles')(all.includes(x) ? all.filter((y) => y !== x) : [...all, x]); }),
+        I.check('제로인 아이콘 넣기', n.icon, put('icon')),
         small('아래쪽 안내 그림'), I.check('안내 그림 보이기', n.hints, put('hints')), n.hints && n.how.map((t, i) => I.text(['미는 그림', '누르는 그림', '넘기는 그림'][i], t, put(`how.${i}`))),
       ] : [
         I.text(k === 'comics' ? '표지 제목' : '큰 제목', l.title, leaf('title')), k !== 'comics' && I.text('제목 아래 한 줄', l.sub, leaf('sub')),

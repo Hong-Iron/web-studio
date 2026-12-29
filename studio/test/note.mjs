@@ -24,6 +24,14 @@ await step('소개 쪽지', async () => {
 });
 await step('이름', async () => { await field('크게 쓸 이름').locator('input').fill('수작'); await page.keyboard.press('Tab'); ok('큰 이름 바꾸기', (await note()).word === '수작' && (await book().locator('.stage').getAttribute('data-word')) === '수작'); await page.click('[data-do=undo]'); ok('큰 이름 되돌리기', (await note()).word === 'ZEROIN'); });
 await step('주변 낙서', async () => { await page.click('#inspector .blots [data-kind=heart]'); ok('첫 장의 낙서 빼기', !(await note()).doodles.includes('heart') && !(await book().locator('.stage').getAttribute('data-kinds')).includes('heart')); await page.click('#inspector .blots [data-kind=heart]'); });
+await step('제로인 아이콘', async () => { const src = () => book().locator('.stage').getAttribute('data-icon'); ok('첫 장에 아이콘이 있음', !!(await src())); await box('제로인 아이콘').uncheck(); ok('아이콘 빼기', (await note()).icon === false && !(await src())); await box('제로인 아이콘').check(); });
+await step('밀림과 소리', async () => {
+  await page.click('[data-tab=design]'); const f = (t) => page.locator('#panel .f', { hasText: t }).first();
+  await f('밀리는 정도').locator('input[type=number]').fill('50'); await page.keyboard.press('Tab'); ok('밀리는 정도 바꾸기', (await note()).push === 50 && (await book().locator('.stage').getAttribute('data-push')) === '50');
+  await f('소리 크기').locator('input[type=number]').fill('30'); await page.keyboard.press('Tab'); ok('소리 크기 바꾸기', (await note()).sound.volume === 30);
+  await page.click('[data-hear=turn]'); await page.click('[data-hear=open]'); const c = page.locator('#panel label.check', { hasText: '펼칠 때 소리가 납니다' }).locator('input'); await c.uncheck(); ok('소리 끄기', (await note()).sound.on === false && !(await page.locator('[data-hear]').count())); await c.check(); ok('소리 다시 켜기', (await note()).sound.on === true);
+  await page.click('[data-tab=pages]');
+});
 await step('인덱스 탭', async () => { await click('.tabs a[data-to=portfolio] span'); await book().waitForFunction(() => document.querySelector('.tabs [aria-current]')?.dataset.to === 'portfolio'); ok('색인을 눌러 장 넘기기', (await page.locator('#where').textContent()).includes('포트폴리오')); await click('.tabs a[data-to=portfolio] span', 2); await type('작업'); ok('색인 이름 고치기', (await note()).leaves?.portfolio?.name === '작업' && (await page.locator('#panel [data-key="page/portfolio"]').textContent()).includes('작업')); });
 await step('끌어서 옮기기', async () => {
   const q = '#portfolio [data-part]', id = await book().locator(q).nth(2).getAttribute('data-part'), key = id.slice(5), g = () => book().locator(`[data-part="${id}"]`).evaluate((e) => ['--x', '--y', '--w', '--r'].map((k) => parseFloat(e.style.getPropertyValue(k)))), a = await g(), [x, y] = await at(q, 2, [0.5, 0.4]);

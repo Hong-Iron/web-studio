@@ -6,7 +6,7 @@ import { spots, chunks } from './spots.js';
 
 export const SHELVES = ['portfolio', 'sketchbook', 'comics', 'writing'], LEAVES = ['home', ...SHELVES];
 export const BASE = {
-  hi: '안녕하세요, 저는', word: '', about: '', hints: true, how: ['밀어 보기', '눌러 보기', '넘겨 보기'], speed: 100, tremble: true, spots: {},
+  hi: '안녕하세요, 저는', word: '', about: '', hints: true, how: ['밀어 보기', '눌러 보기', '넘겨 보기'], speed: 100, tremble: true, push: 100, icon: true, sound: { on: true, volume: 60, turn: '', open: '' }, spots: {},
   cover: { art: true, vol: true, date: true },
   white: { rule: '#d6d6d6', edge: '#b0b0b0' }, black: { paper: '#141414', rule: '#2c2c2c', edge: '#4a4a4a' },
   leaves: {
@@ -21,7 +21,7 @@ export const isNote = (common) => common?.design === 'note';
 /** 적어 두지 않은 값은 처음 값으로 채웁니다. */
 export function noteOf(common) {
   const n = common?.note || {}, over = (a, b) => ({ ...a, ...(b || {}) });
-  return { ...BASE, ...n, cover: over(BASE.cover, n.cover), white: over(BASE.white, n.white), black: over(BASE.black, n.black), leaves: Object.fromEntries(LEAVES.map((k) => [k, over(BASE.leaves[k], n.leaves?.[k])])) };
+  return { ...BASE, ...n, cover: over(BASE.cover, n.cover), sound: over(BASE.sound, n.sound), white: over(BASE.white, n.white), black: over(BASE.black, n.black), leaves: Object.fromEntries(LEAVES.map((k) => [k, over(BASE.leaves[k], n.leaves?.[k])])) };
 }
 /** 공책에서 펼치는 작품과 글에 쓰는 색과 종이. 떠다니는 낙서와 스프링은 공책 쪽에서 맡으니 뺍니다. */
 export function themeOf(common) {
@@ -56,6 +56,7 @@ export function tonesOf(c) {
 }
 
 const ARROW = '<svg viewBox="0 0 12 22" width="10" height="20" aria-hidden="true"><path d="M10 2C7 6 4 8.5 2 11c3 3 5 5.5 8 9" /></svg>';
+const SPEAKER = '<svg viewBox="0 0 40 34" width="40" height="34" aria-hidden="true"><path d="M4 12.4c2.200-.5 4.600-.3 6.700-.6C13.900 9.300 16.700 6.600 20 4.400c.6 8.300.5 16.700-.1 25.200-3.200-2.100-6-4.800-9.100-7.300-2.200-.1-4.400.2-6.600-.2-.4-3.300-.3-6.500-.2-9.700z"/><path class="on" d="M25.300 11.400c2.500 3.300 2.600 7.700.2 11.200M30.300 7c4.900 5.800 5 14.100.3 20"/><path class="off" d="M26 12.200c3 3.200 6.300 6.300 9.600 9.400M35.300 12c-3 3.400-6.200 6.500-9.400 9.800"/></svg>';
 export function drawNote(c) {
   const { common, items, url, edit } = c, n = noteOf(common), L = n.leaves, tones = tonesOf(c);
   // 편집할 때만 붙는 표시. set은 글을 두 번 눌러 고치는 자리, part는 고를 수 있는 것입니다.
@@ -72,7 +73,7 @@ export function drawNote(c) {
   const comp = (cls, inner) => `<div class="area"><div class="comp${cls}">${inner}</div></div>`;
 
   add('home', `<div class="area"><h1 class="hush">${esc(common.name)}</h1>
-    <div class="stage" data-word="${esc(n.word || common.name)}"${Array.isArray(n.doodles) ? ` data-kinds="${esc(n.doodles.join(' '))}"` : ''}><canvas aria-hidden="true"></canvas><p class="hi"${set('hi')}>${esc(n.hi)}</p></div>
+    <div class="stage" data-word="${esc(n.word || common.name)}"${Array.isArray(n.doodles) ? ` data-kinds="${esc(n.doodles.join(' '))}"` : ''}${n.push === 100 ? '' : ` data-push="${Number(n.push) || 0}"`}${n.icon && c.logo ? ` data-icon="${esc(c.logo.src)}"` : ''}><canvas aria-hidden="true"></canvas><p class="hi"${set('hi')}>${esc(n.hi)}</p></div>
     <button class="me" type="button" aria-haspopup="dialog" aria-label="${esc(common.name)} 소개 보기"></button>
     ${n.hints ? `<ul class="how">${['push', 'tap', 'turn'].map((k, i) => `<li><canvas data-mini="${k}" aria-hidden="true"></canvas><span${set(`how.${i}`)}>${esc(n.how[i])}</span></li>`).join('')}</ul>` : ''}</div>`);
 
@@ -119,9 +120,10 @@ export function drawNote(c) {
     <div class="wire" aria-hidden="true"></div><canvas class="curl" aria-hidden="true"></canvas>
     <button class="corner" type="button" aria-label="다음 장으로 넘기기"></button></main>
   <nav class="tabs" aria-label="공책 인덱스 탭" style="--count:${tabs.length}">${tabs.map((t, i) => `<a href="${t.href}" data-to="${esc(t.to)}"${t.item ? ' data-item' : ''}${edit && t.off ? ' class="off"' : ''} style="--r:${[-0.8, 0.7, -0.4, 1.1, -0.9][i % 5]}deg;--s:${[0, 5, -3, 3, -1][i % 5]}px;--f:${[...t.name].length > 3 && !/^[\x20-\x7e]+$/.test(t.name) ? 1.4 : 1}"><canvas aria-hidden="true"></canvas><span${t.set ? set(t.set) : ''}>${esc(t.name)}</span></a>`).join('')}</nav>
+  ${n.sound.on && !edit ? `<button class="hear" type="button" aria-label="종이 소리" hidden>${SPEAKER}</button>` : ''}
   <dialog id="about" aria-labelledby="about-name"><div class="slip" tabindex="-1" autofocus><canvas class="peek" aria-hidden="true"></canvas><div class="slip-in">
     <h2 id="about-name">${esc(common.name)}</h2><div class="words"${set('about')} data-rich>${n.about || `<p>${esc(common.description)}</p>`}</div>
     ${common.email ? `<p class="mail"><a href="mailto:${esc(common.email)}">${esc(common.email)}</a></p>` : ''}<button type="button" class="shut">닫기</button></div></div></dialog>
   <noscript><style>.stage canvas,.me,.how{display:none}</style></noscript>`;
-  return { html, css: noteCss(c), tones, data: { tones: JSON.stringify(tones), speed: String(Number(n.speed) || 100), ...(n.tremble ? {} : { still: '' }) } };
+  return { html, css: noteCss(c), tones, data: { tones: JSON.stringify(tones), speed: String(Number(n.speed) || 100), ...(n.tremble ? {} : { still: '' }), ...(n.sound.on ? { sound: JSON.stringify({ v: Number(n.sound.volume) || 0, ...Object.fromEntries(['turn', 'open'].filter((k) => n.sound[k]).map((k) => [k, c.media(n.sound[k])])) }) } : {}) } };
 }

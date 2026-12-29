@@ -26,6 +26,7 @@ const context = () => ({
   pages: Object.keys(S.docs).filter((k) => k.startsWith('page/')).map((k) => S.docs[k]),
   url: (p = '') => `/${String(p).replace(/^\//, '')}`, media: (p) => (/^https?:/.test(p) ? p : `/media/${p}`),
   img: (n) => (S.sizes[n] ? { src: `/images/${encodeURIComponent(n)}`, ...S.sizes[n] } : null),
+  logo: { src: '/engine/assets/logo.webp' },
 });
 const shelf = () => S.key.slice(5);
 export async function draw() {
@@ -34,7 +35,7 @@ export async function draw() {
   const n = drawNote(context()), mark = n.html + ('still' in n.data);
   if (mode && last && mark !== last) await load();
   const b = D.body.dataset;
-  D.getElementById('look').textContent = n.css; b.tones = n.data.tones; b.speed = n.data.speed; if (n.data.still === undefined) delete b.still; else b.still = '';
+  D.getElementById('look').textContent = n.css; b.tones = n.data.tones; b.speed = n.data.speed; if (n.data.still === undefined) delete b.still; else b.still = ''; if (n.data.sound) b.sound = n.data.sound; else delete b.sound;
   D.title = common().name; Object.assign(D.documentElement.dataset, { root: '/', here: W.location.pathname });
   // 글과 그림이 그대로면 색과 종이만 바꿉니다.
   if (mark !== last) {

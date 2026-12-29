@@ -96,7 +96,7 @@ await step('작품 올리기', async () => {
   const [c] = await Promise.all([page.waitForEvent('filechooser'), page.locator('#dialog .drop').click()]); await c.setFiles([1, 2].map((i) => ({ name: `칸${i}.png`, mimeType: 'image/png', buffer: png }))); await page.waitForFunction(() => document.querySelectorAll('#dialog .grid-pics img').length === 2);
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/s-new.png` });
   await page.locator('#dialog button[type=submit]').click(); await page.waitForFunction(() => document.getElementById('where').textContent.includes('새 만화'));
-  const files = fs.readdirSync(`${site}/src/content/comics`).filter((f) => !f.startsWith('sample')); ok('만화 올리기', files.length === 1); ok('제목의 꺾쇠가 글자로만 보임', (await frame.locator('#p-main b').count()) === 0);
+  const files = fs.readdirSync(`${site}/src/content/comics`).filter((f) => !f.startsWith('sample')); ok('만화 올리기', files.length === 1); ok('제목의 꺾쇠가 글자로만 보임', (await frame.locator('#p-main :is(h1, h2, h3) b').count()) === 0);
 });
 await step('유튜브 작품', async () => {
   await page.click('[data-tab=pages]'); await page.click('[data-new=portfolio]'); await page.fill('[name=title]', '유튜브 작업'); await page.fill('[name=video]', 'youtu.be/aqz-KE-bpKQ?t=0m20s');

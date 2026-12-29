@@ -75,6 +75,7 @@ function handlers() {
     const r = await net.fetch(`${env.ZEROIN_TALK || u}?post=check`, { credentials: 'omit', signal: AbortSignal.timeout(20000) }).catch(() => { throw new Error('주소에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'); });
     const d = await r.json().catch(() => null);
     if (d?.app !== 'web-studio-comments') throw new Error("댓글 스크립트가 응답하지 않습니다. 붙여넣은 내용을 저장했는지와 액세스 권한이 '모든 사용자'인지 확인하고 새로 배포해 주세요.");
+    return Number(d.v) || 1;
   });
   on('openFolder', () => shell.openPath(store.root));
   on('guide', () => (env.ZEROIN_NO_OPEN ? say('opened', guideFile) : shell.openPath(guideFile)));

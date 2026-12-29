@@ -1,7 +1,7 @@
 import { mountAll as lines } from './crayon.js';
 import { mountBlots } from './blot.js';
 import { mountDoodles } from './doodle.js';
-import { mountTalk } from './comments.js';
+import { mountTalk, mountVotes } from './comments.js';
 import { mountBooks, settle } from './notebook.js';
 import { mountOrbits, player } from './orbit.js';
 import { mountLeap } from './leap.js';
@@ -128,6 +128,6 @@ export function start(pageSound) {
   mountAll();
   if (first) { first = false; if (!('note' in document.documentElement.dataset)) mountLeap(start); }
   document.querySelectorAll('[data-pad]').forEach(mountPad);
-  mountBooks(document); mountTalk(document);
+  mountBooks(document); mountVotes(document); mountTalk(document);
   buttons(document); anims(document); sounds(document, pageSound); reader(document); films(document);
 }

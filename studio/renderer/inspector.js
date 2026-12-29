@@ -6,7 +6,7 @@ import { NAMES, TAGS, BLOTS, DOODLE_NAMES, LINES, ANIMS, FONTS, uid } from './pa
 import { h, toast } from './ui.js';
 import { shape, play, pick, copySel, removeSel, step, write } from './canvas.js';
 import { chooseImage, chooseMedia, pageLinks } from './panels.js';
-import { talkDialog } from './talk.js';
+import { talkDialog, VOTE_OLD } from './talk.js';
 
 const root = document.getElementById('inspector'), open = new Set(['내용', '배치']);
 export const crayon = () => { const c = common().theme.crayons || {}; return [['var(--ink)', '기본'], ...Object.keys(c).map((k) => [`var(--${k})`, { red: '빨강', blue: '파랑', green: '초록', yellow: '노랑' }[k] || k]), ['var(--paper)', '종이'], ['var(--soft)', '연한 글씨'], ['var(--ghost)', '얼룩 회색']]; };
@@ -44,7 +44,7 @@ function images(b) {
   const swap = (i, d) => { edit(() => { const [x] = b.srcs.splice(i, 1); b.srcs.splice(i + d, 0, x); }); show(); };
   return h('div', { class: 'stack' }, (b.srcs || []).map((n, i) => h('div', { class: 'item' }, h('img', { src: `/images/${encodeURIComponent(n)}`, alt: n }), h('div', { class: 'tools' }, h('button', { disabled: i === 0, onclick: () => swap(i, -1) }, '앞으로'), h('button', { disabled: i === b.srcs.length - 1, onclick: () => swap(i, 1) }, '뒤로'), h('button', { class: 'bad', onclick: () => { edit(() => b.srcs.splice(i, 1)); show(); } }, '빼기')))), h('button', { onclick: async () => { const n = await chooseImage(true); if (n?.length) { await measure(n); edit(() => (b.srcs ??= []).push(...n)); show(); } } }, '그림 넣기'));
 }
-const media = (label, kind, v, set, hint) => h('div', { class: 'stack' }, h('div', { class: 'f' }, h('span', {}, label), h('button', { type: 'button', onclick: async () => { const f = await chooseMedia(kind); if (f) { set(`uploads/${f}`); show(); } } }, v ? String(v).replace('uploads/', '') : kind === 'audio' ? '소리 파일 고르기' : '영상 파일 고르기')), hint && text('또는 유튜브, 비메오 주소', v && !String(v).startsWith('uploads/') ? v : '', set, { hint }));
+export const media = (label, kind, v, set, hint) => h('div', { class: 'stack' }, h('div', { class: 'f' }, h('span', {}, label), h('button', { type: 'button', onclick: async () => { const f = await chooseMedia(kind); if (f) { set(`uploads/${f}`); show(); } } }, v ? String(v).replace('uploads/', '') : kind === 'audio' ? '소리 파일 고르기' : '영상 파일 고르기')), hint && text('또는 유튜브, 비메오 주소', v && !String(v).startsWith('uploads/') ? v : '', set, { hint }));
 const list = (o) => Object.entries(o);
 /** 낙서 고르기. many면 여러 개를 켜고 끕니다. */
 export function doodles(label, on, tap, seed = 1) {
@@ -88,6 +88,7 @@ function content(b) {
         number('혼자 움직이는 정도', b.move, set('move'), { base: 40 }), select('마우스 반응', b.react || 'push', [['push', '밀려납니다'], ['pull', '끌려옵니다'], ['none', '가만히 있습니다']], set('react')),
         check('방문자가 집어서 던질 수 있음', b.drag !== false, (v) => edit(() => { if (v) delete b.drag; else b.drag = false; }))];
     }
+    case 'vote': return [text('왼쪽 버튼 이름', b.up, set('up'), { hint: '좋아요' }), text('오른쪽 버튼 이름', b.down, set('down'), { hint: '싫어요' }), h('button', { type: 'button', 'data-do': 'talk', onclick: async () => { if (await talkDialog()) show(); } }, common().comments?.url ? '댓글 연결 바꾸기' : '댓글 연결하기'), h('p', { class: 'note' }, !common().comments?.url ? '아직 연결하지 않았습니다. 지금은 방문자가 누른 기록이 그 브라우저에만 남습니다.' : !(common().comments.v >= 2) ? VOTE_OLD : '누른 수는 댓글을 모으는 구글 시트에 함께 쌓입니다.')];
     case 'comments': return [text('제목', b.label, set('label'), { hint: '댓글' }), text('입력칸 안내 글', b.hint, set('hint')), h('button', { type: 'button', 'data-do': 'talk', onclick: async () => { if (await talkDialog()) show(); } }, common().comments?.url ? '댓글 연결 바꾸기' : '댓글 연결하기'), !common().comments?.url && h('p', { class: 'note' }, '아직 연결하지 않았습니다. 지금은 방문자가 쓴 댓글이 그 방문자의 브라우저에만 남습니다.')];
     case 'pad': return [text('안내 글', b.hint, set('hint')), select('종이 모양', b.ratio || '5:4', [['5:4', '가로 5:4'], ['16:9', '가로 16:9'], ['1:1', '정사각형'], ['3:4', '세로 3:4']], set('ratio')), h('div', { class: 'f' }, h('span', {}, '색'), h('div', { class: 'colors' }, (b.colors || []).map((c, i) => h('input', { type: 'color', value: c, 'aria-label': `색 ${i + 1}`, onchange: (e) => edit(() => (b.colors[i] = e.target.value)) })), h('button', { class: 'none', onclick: () => { edit(() => (b.colors ??= []).push('#ff7a00')); show(); } }, '추가'), b.colors?.length > 1 && h('button', { class: 'none', onclick: () => { edit(() => b.colors.pop()); show(); } }, '빼기')))];
     case 'list': {
@@ -148,7 +149,7 @@ export function show() {
     h('div', { class: 'trail' }, h('button', { onclick: () => pick(null) }, hit.owner === 'common' ? '모든 페이지 공통' : '페이지'), hit.trail.map((t) => h('button', { onclick: () => pick(t.id) }, `› ${NAMES[t.type]}`))),
     h('div', { class: 'who' }, h('strong', {}, NAMES[b.type]), h('button', { onclick: () => step(-1), disabled: hit.i === 0 }, '위로'), h('button', { onclick: () => step(1), disabled: hit.i === hit.list.length - 1 }, '아래로'), !fixed && h('button', { onclick: copySel }, '복제'), !fixed && h('button', { class: 'bad', onclick: removeSel }, '삭제')),
     S.view === 'mobile' && h('p', { class: 'note' }, '배치, 글자, 색은 모바일에서만 바뀝니다. 내용, 선, 애니메이션, 소리는 PC와 함께 바뀝니다.'),
-    fold('내용', content(b)), fold('배치', st['배치']), !sec && !['blot', 'doodle'].includes(b.type) && fold('글자', st['글자']), fold('색과 투명도', st['색과 투명도']), !sec && !['blot', 'doodle', 'comments', 'space', 'logo', 'turn', 'menu'].includes(b.type) && fold('선', lines(b)), !sec && fold('애니메이션', motion(b)), !sec && fold('소리', soundOf(b)), fold('보이기', st.hide),
+    fold('내용', content(b)), fold('배치', st['배치']), !sec && !['blot', 'doodle'].includes(b.type) && fold('글자', st['글자']), fold('색과 투명도', st['색과 투명도']), !sec && !['blot', 'doodle', 'comments', 'vote', 'space', 'logo', 'turn', 'menu'].includes(b.type) && fold('선', lines(b)), !sec && fold('애니메이션', motion(b)), !sec && fold('소리', soundOf(b)), fold('보이기', st.hide),
   ].filter(Boolean));
   root.parentElement.scrollTop = y;
 }

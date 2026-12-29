@@ -50,6 +50,6 @@ export const note: boolean = isNote(common);
 export async function noteContext() {
   const ready: Record<string, any> = {};
   await Promise.all(picsNeeded(items).map(async (n: any) => (ready[n] = await picture(n))));
-  return { common, items, pages, url, img: (n: string) => ready[n] ?? null, media: (p: string) => (/^https?:/.test(p) ? p : url(p)) };
+  return { common, items, pages, url, img: (n: string) => ready[n] ?? null, media: (p: string) => (/^https?:/.test(p) ? p : url(p)), logo: { src: logo.src, w: logo.width, h: logo.height } };
 }
 export const share = async (name?: string) => (name && uploads[name] ? (await getImage({ src: uploads[name], width: Math.min(1200, uploads[name].width), format: 'jpg' })).src : url(note ? 'og-note.jpg' : 'og.jpg'));

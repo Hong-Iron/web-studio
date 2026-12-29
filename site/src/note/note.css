@@ -35,6 +35,11 @@ html:not(.js) .tabs::before { display: none; } html:not(.js) .tabs a { clip-path
 .tabs :focus-visible { outline-offset: 2px; border-radius: 12px; }
 html:not(.js) .tabs { position: static; width: auto; display: flex; padding: 16px; background: #d9d9d9; } html:not(.js) .tabs a { padding: 0 18px; background: #fff; border: 3px solid #141414; border-radius: 4px 12px 12px 4px; }
 
+/* 소리 켜고 끄기 */
+.hear { position: fixed; z-index: 9; right: 22px; bottom: 20px; width: 64px; height: 56px; display: grid; place-items: center; color: #141414; } .hear[hidden] { display: none; }
+.hear svg { fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.3s var(--ease); } .hear:hover svg { rotate: -6deg; }
+.hear[aria-pressed=true] .off, .hear[aria-pressed=false] .on { display: none; }
+
 /* 첫 장 */
 .stage, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hi { position: absolute; left: 50%; top: calc(50% - min(1cqw, 1.724cqh) * 25.6); translate: -50% 0; rotate: -3deg; font-size: calc(min(1cqw, 1.724cqh) * 3); line-height: 1; white-space: nowrap; }
@@ -131,6 +136,7 @@ canvas.none { display: block; width: 100%; aspect-ratio: 4 / 3; background: #fff
   .tabs a { flex: var(--f, 1); min-width: 0; height: 64px; padding: 11px 0 8px; rotate: none; translate: none; } .tabs a:hover { translate: none; } .tabs [aria-current] { padding: 11px 0 5px; }
   .tabs::before { inset: auto 0 calc(var(--tab) - 5.5px); width: auto; height: 5.5px; background: linear-gradient(#141414 2px, #fff 2px 4px, #141414 4px); } .tabs a:not([aria-current]) { clip-path: inset(var(--film) -8px -8px); }
   .tabs span { font-size: 21px; }
+  .hear { right: 6px; top: 6px; bottom: auto; width: 52px; height: 48px; } .hear svg { width: 32px; height: auto; } [data-dark] .hear { color: #fff; } .js:has(#item.on) .hear { display: none; }
   .leaf:not(#home):not(#item) .area { overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; } #home { touch-action: none; }
   .hi { top: calc(50% - min(33.8cqh, 82cqw)); font-size: calc(min(1cqw, 0.5618cqh) * 7.4); }
   .how { bottom: calc(min(1cqw, 0.5618cqh) * 5); gap: calc(min(1cqw, 0.5618cqh) * 5); font-size: max(20px, calc(min(1cqw, 0.5618cqh) * 5.4)); white-space: nowrap; } .how canvas { width: calc(min(1cqw, 0.5618cqh) * 21); height: calc(min(1cqw, 0.5618cqh) * 17); }
