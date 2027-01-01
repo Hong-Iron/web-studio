@@ -1,11 +1,13 @@
 {
  "src/content/comics/sample-a.json": [
   "02b6c79652da921d52e640f9",
-  "3e1c0998a54e0f6830084221"
+  "3e1c0998a54e0f6830084221",
+  "8711fa4a80c92111e957952e"
  ],
  "src/content/comics/sample-b.json": [
   "06450606b93c770c9c4c6714",
-  "53ce59d91cd42e4513eb59a5"
+  "53ce59d91cd42e4513eb59a5",
+  "982fd36c55e5e1ed6a4376dc"
  ],
  "src/content/portfolio/sample-coffee.json": [
   "97877810989697e64dff801f",

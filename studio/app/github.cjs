@@ -171,27 +171,47 @@ module.exports = function github({ store, state, api = 'https://api.github.com',
     say('domain', 'GitHub에 도메인을 등록합니다');
     try { await call('PUT', `${R()}/pages`, { cname: domain || null, build_type: 'workflow' }); }
     catch (e) { if (e.code === 'HTTP400' || e.code === 'HTTP409' || e.code === 'HTTP422') throw new Problem('이 도메인은 다른 GitHub 사이트에서 이미 쓰고 있거나 사용할 수 없습니다.', 'TAKEN'); throw e; }
+    // GitHub는 도메인을 등록할 때 DNS를 보고 인증서를 신청합니다. 그때 DNS가 맞았는지 적어 둡니다.
+    state.set({ secure: false, asked: domain && (await look(domain)).ready ? Date.now() : 0 });
     const after = Date.now() - 60000;
     await rebuild();
     await waitBuild(say, state.get().head, true, after);
-    state.set({ secure: false });
     return finish();
   }
-  async function checkDomain(resolver = dns) {
-    const { domain } = state.get();
-    if (!domain) return null;
+  async function look(domain, resolver = dns) {
     const { apex, list } = records(domain), host = list.at(-1).value;
     const ask = async (f) => { try { return await f(); } catch { return []; } };
     const a = await ask(() => resolver.resolve4(domain)), c = apex ? await ask(() => resolver.resolveCname(`www.${domain}`)) : await ask(() => resolver.resolveCname(domain));
     const rows = list.map((r) => ({ ...r, ok: r.type === 'A' ? a.includes(r.value) : c.map((x) => x.toLowerCase().replace(/\.$/, '')).includes(host) }));
     const extra = apex ? a.filter((x) => !A.includes(x)) : [];
     const ready = apex ? A.every((x) => a.includes(x)) && !extra.length : rows.every((r) => r.ok);
-    let secure = !!state.get().secure;
-    if (ready && !secure) {
-      const r = await call('PUT', `${R()}/pages`, { https_enforced: true }, { allow: [400, 404, 409, 422] });
-      if (r.status < 300) { secure = true; state.set({ secure: true }); await finish(); }
+    return { rows, extra, ready };
+  }
+  /** 인증서 신청이 시작되지 않았거나 실패했으면 도메인을 뺐다가 다시 등록해 새로 신청하게 합니다. 한 시간에 한 번만 합니다. */
+  async function renewCert(domain, p) {
+    const on = p.cname === domain, cert = p.https_certificate?.state, going = cert && !/^(errored|bad_authz|authorization_revoked|dns_changed)$/.test(cert);
+    if (on && (going || Date.now() - (state.get().asked || 0) < 3600000)) return false;
+    const put = (cname) => call('PUT', `${R()}/pages`, { cname, build_type: 'workflow' });
+    if (on) await put(null);
+    for (let i = 0; ; i++) {
+      try { await put(domain); break; }
+      catch (e) { if (i === 3) throw new Problem("도메인을 다시 등록하지 못했습니다. 잠시 뒤에 '연결 확인'을 다시 눌러 주세요.", 'AGAIN'); await wait(every); }
     }
-    return { domain, rows, extra, ready, secure };
+    state.set({ asked: Date.now() });
+    await rebuild().catch(() => {});
+    return true;
+  }
+  async function checkDomain(resolver = dns) {
+    const { domain } = state.get();
+    if (!domain) return null;
+    const { rows, extra, ready } = await look(domain, resolver);
+    let secure = !!state.get().secure, again = false;
+    if (ready && !secure) {
+      const p = (await call('GET', `${R()}/pages`)).data, r = p.cname === domain && (await call('PUT', `${R()}/pages`, { https_enforced: true }, { allow: [400, 404, 409, 422] }));
+      if (r && r.status < 300) { secure = true; state.set({ secure: true }); await finish(); }
+      else again = await renewCert(domain, p);
+    }
+    return { domain, rows, extra, ready, secure, again };
   }
   return { accept, device, stop: () => ++cancel, publish, pull, setDomain, checkDomain, records: () => (state.get().domain ? records(state.get().domain) : null), newTokenUrl: `${web}/settings/tokens/new?description=Zeroin%20%EC%9E%91%EC%97%85%EC%8B%A4&scopes=repo,workflow`, hasDevice: !!clientId, Problem };
 };
